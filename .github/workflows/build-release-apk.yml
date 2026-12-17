@@ -1,0 +1,125 @@
+name: Build & Release Cinova APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.1.0)'
+        required: true
+        default: 'v1.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Prepare signing keystore
+        id: signing
+        shell: bash
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "${{ github.workspace }}/cinova-release.keystore"
+            echo "store_file=${{ github.workspace }}/cinova-release.keystore" >> $GITHUB_OUTPUT
+            echo "store_password=${{ secrets.KEYSTORE_PASSWORD }}" >> $GITHUB_OUTPUT
+            echo "key_alias=${{ secrets.KEY_ALIAS }}" >> $GITHUB_OUTPUT
+            echo "key_password=${{ secrets.KEY_PASSWORD }}" >> $GITHUB_OUTPUT
+          else
+            echo "store_file=${{ github.workspace }}/debug.keystore" >> $GITHUB_OUTPUT
+            echo "store_password=android" >> $GITHUB_OUTPUT
+            echo "key_alias=androiddebugkey" >> $GITHUB_OUTPUT
+            echo "key_password=android" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build sandbox runtime & Expo prebuild (Android)
+        run: |
+          npm run build:sandbox
+          npx expo prebuild --platform android --clean --no-install
+
+      - name: Build Android Release APK (arm64-v8a)
+        working-directory: android
+        env:
+          MYAPP_UPLOAD_STORE_FILE: ${{ steps.signing.outputs.store_file }}
+          MYAPP_UPLOAD_STORE_PASSWORD: ${{ steps.signing.outputs.store_password }}
+          MYAPP_UPLOAD_KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
+          MYAPP_UPLOAD_KEY_PASSWORD: ${{ steps.signing.outputs.key_password }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Prepare release APK artifact
+        id: apk
+        shell: bash
+        run: |
+          TAG_NAME="${{ github.event.inputs.tag || github.ref_name }}"
+          if [[ "$TAG_NAME" != v* ]]; then
+            TAG_NAME="v1.1.0"
+          fi
+          echo "tag=$TAG_NAME" >> $GITHUB_OUTPUT
+
+          APK_SRC=$(find android/app/build/outputs/apk/release -name "*arm64*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            APK_SRC=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          fi
+
+          if [ -z "$APK_SRC" ]; then
+            echo "No APK found!"
+            exit 1
+          fi
+
+          TARGET_APK="Cinova-arm64-v8a-${TAG_NAME}.apk"
+          cp "$APK_SRC" "$TARGET_APK"
+          ls -lh "$TARGET_APK"
+          echo "file=$TARGET_APK" >> $GITHUB_OUTPUT
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.apk.outputs.tag }}
+          name: Cinova ${{ steps.apk.outputs.tag }}
+          make_latest: true
+          generate_release_notes: false
+          body: |
+            ## Cinova ${{ steps.apk.outputs.tag }}
+
+            Aplikasi streaming film & serial Android open-source tanpa iklan.
+
+            ### Apa yang Baru
+            - **Rebrand & Desain Logo Baru Cinova** (ikon aplikasi, adaptive icon, splash screen, dan ikon notifikasi Android).
+            - **Filter Genre di Home**: filter kategori/genre langsung dari halaman beranda.
+            - **Smart Watchlist + Backup/Restore JSON**: pencarian, urutkan (Recent/A–Z/Z–A), filter provider, dan ekspor/impor backup JSON penuh.
+            - **Upgrade Continue Watching**: sisa durasi tonton, tombol resume langsung, dan hapus riwayat.
+            - **Player Baru**: Sleep Timer (15/30/45/60 menit) & tombol Skip Intro (+85s).
+            - **Multi-Bahasa (ID / EN)**, tombol **Share & Trailer** di detail film, serta **Storage Stats** di Downloads.
+
+            ### Cara Install
+            1. Unduh file **`${{ steps.apk.outputs.file }}`** di bawah ini.
+            2. Buka file APK di perangkat Android (ARM64 / Android 9+) dan pilih **Install**.
+          files: |
+            ${{ steps.apk.outputs.file }}
