@@ -2,82 +2,98 @@
 // 8 verified fast unblocked embed servers + full infinite movie catalog
 const CINEMETA_BASE = 'https://v3-cinemeta.strem.io';
 const WATCHLIST_KEY = 'cinova_web_watchlist_v1';
-const LAST_SERVER_KEY = 'cinova_web_last_server_idx_v2';
+const LAST_SERVER_KEY = 'cinova_web_last_server_idx_v3';
 const ANTIPOPUP_KEY = 'cinova_web_antipopup_v1';
 
-// 8 verified HTTP 200 OK fast servers reachable from Indonesia (zero XFO-blocked domains)
+// Pre-verified IMDb -> TMDB numeric IDs for instant 0ms playback on TMDB-based servers
+const KNOWN_TMDB_IDS = {
+  tt11013610: 638985,
+  tt7076834: 467012,
+  tt16915972: 925786,
+  tt27004148: 1119527,
+  tt23136186: 1052865,
+  tt9000302: 572468,
+  tt28763074: 1176166,
+  tt18436986: 1026836,
+  tt11448138: 786535,
+  tt30750109: 1223799,
+  tt6496236: 450647,
+  tt8765496: 524738,
+  tt28856462: 1175161,
+  tt1899353: 94329,
+  tt2265171: 180299,
+  tt13484872: 832544,
+  tt27490380: 1126128,
+  tt6116856: 449992,
+  tt11564570: 661374,
+  tt28630624: 1160956,
+};
+
+const tmdbIdCache = new Map(Object.entries(KNOWN_TMDB_IDS));
+
+// 6 verified live unblocked servers (NontonGo & VidFast accept IMDb/TMDB; Servers 3-6 use auto-resolved TMDB ID)
 const SERVERS = [
   {
-    id: 'vidfast',
-    name: 'Server 1 · VidFast HD ⚡',
-    shortName: 'VidFast HD',
-    buildUrl: (type, id, s, e) =>
+    id: 'nontongo',
+    name: 'Server 1 · NontonGo 🇮🇩',
+    shortName: 'NontonGo ID',
+    needsTmdb: false,
+    buildUrl: (type, imdbId, tmdbId, s, e) =>
       type === 'series'
-        ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true`
-        : `https://vidfast.pro/movie/${id}?autoPlay=true`,
+        ? `https://www.nontongo.win/embed/tv/${imdbId}/${s}/${e}`
+        : `https://www.nontongo.win/embed/movie/${imdbId}`,
   },
   {
-    id: 'nontongo',
-    name: 'Server 2 · NontonGo 🇮🇩',
-    shortName: 'NontonGo ID',
-    buildUrl: (type, id, s, e) =>
-      type === 'series'
-        ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}`
-        : `https://www.nontongo.win/embed/movie/${id}`,
+    id: 'vidfast',
+    name: 'Server 2 · VidFast HD ⚡',
+    shortName: 'VidFast HD',
+    needsTmdb: false,
+    buildUrl: (type, imdbId, tmdbId, s, e) => {
+      const id = tmdbId || imdbId;
+      return type === 'series'
+        ? `https://vidfast.vc/tv/${id}/${s}/${e}`
+        : `https://vidfast.vc/movie/${id}`;
+    },
   },
   {
     id: 'vidnest',
     name: 'Server 3 · VidNest ⚡',
     shortName: 'VidNest',
-    buildUrl: (type, id, s, e) =>
+    needsTmdb: true,
+    buildUrl: (type, imdbId, tmdbId, s, e) =>
       type === 'series'
-        ? `https://vidnest.fun/tv/${id}/${s}/${e}`
-        : `https://vidnest.fun/movie/${id}`,
-  },
-  {
-    id: 'vidsrc_to',
-    name: 'Server 4 · VidSrc TO',
-    shortName: 'VidSrc TO',
-    buildUrl: (type, id, s, e) =>
-      type === 'series'
-        ? `https://vidsrc.to/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.to/embed/movie/${id}`,
+        ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}`
+        : `https://vidnest.fun/movie/${tmdbId}`,
   },
   {
     id: 'vidsrc_su',
-    name: 'Server 5 · VidSrc SU',
+    name: 'Server 4 · VidSrc SU',
     shortName: 'VidSrc SU',
-    buildUrl: (type, id, s, e) =>
+    needsTmdb: true,
+    buildUrl: (type, imdbId, tmdbId, s, e) =>
       type === 'series'
-        ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.su/embed/movie/${id}`,
+        ? `https://vidsrc.su/embed/tv/${tmdbId}/${s}/${e}`
+        : `https://vidsrc.su/embed/movie/${tmdbId}`,
   },
   {
     id: 'vidrock',
-    name: 'Server 6 · VidRock HD',
+    name: 'Server 5 · VidRock HD',
     shortName: 'VidRock HD',
-    buildUrl: (type, id, s, e) =>
+    needsTmdb: true,
+    buildUrl: (type, imdbId, tmdbId, s, e) =>
       type === 'series'
-        ? `https://vidrock.net/tv/${id}/${s}/${e}`
-        : `https://vidrock.net/movie/${id}`,
+        ? `https://vidrock.net/tv/${tmdbId}/${s}/${e}`
+        : `https://vidrock.net/movie/${tmdbId}`,
   },
   {
-    id: 'embed_su',
-    name: 'Server 7 · Embed SU ⚡',
-    shortName: 'Embed SU',
-    buildUrl: (type, id, s, e) =>
+    id: 'vidplus',
+    name: 'Server 6 · VidPlus HD',
+    shortName: 'VidPlus HD',
+    needsTmdb: true,
+    buildUrl: (type, imdbId, tmdbId, s, e) =>
       type === 'series'
-        ? `https://embed.su/embed/tv/${id}/${s}/${e}`
-        : `https://embed.su/embed/movie/${id}`,
-  },
-  {
-    id: 'vidsrc_net',
-    name: 'Server 8 · VidSrc Net',
-    shortName: 'VidSrc Net',
-    buildUrl: (type, id, s, e) =>
-      type === 'series'
-        ? `https://vidsrc.net/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.net/embed/movie/${id}`,
+        ? `https://player.vidplus.to/embed/tv/${tmdbId}/${s}/${e}`
+        : `https://player.vidplus.to/embed/movie/${tmdbId}`,
   },
 ];
 
@@ -1055,33 +1071,67 @@ function updateAntiPopupButton() {
   }
 }
 
+async function resolveTmdbId(item) {
+  if (!item?.id) return null;
+  if (item.tmdbId) return item.tmdbId;
+  if (tmdbIdCache.has(item.id)) return tmdbIdCache.get(item.id);
+  try {
+    const metaType = item.type === 'series' ? 'series' : 'movie';
+    const data = await fetchJson(`${CINEMETA_BASE}/meta/${metaType}/${item.id}.json`, 5000);
+    const tid = data?.meta?.moviedb_id || null;
+    if (tid) {
+      tmdbIdCache.set(item.id, tid);
+      item.tmdbId = tid;
+    }
+    return tid;
+  } catch {
+    return null;
+  }
+}
+
 // Recreates the <iframe> DOM node cleanly on every switch so iOS Safari, Android Chrome,
 // Tablets, and Desktop never suffer from stale sandbox attributes or about:blank race bugs.
-function loadActiveIframe() {
+async function loadActiveIframe() {
   const item = state.activeItem;
   if (!item) return;
-
-  const server = SERVERS[state.activeServerIdx] || SERVERS[0];
-  const embedUrl = server.buildUrl(
-    item.type || 'movie',
-    item.id,
-    state.activeSeason,
-    state.activeEpisode,
-  );
-
-  els.openDirectBtn.href = embedUrl;
-  if (els.slowOpenDirectBtn) els.slowOpenDirectBtn.href = embedUrl;
-  updateAntiPopupButton();
 
   clearTimeout(state.iframeRevealTimer);
   clearTimeout(state.iframeTimeout);
   const currentToken = ++state.loadToken;
+
+  let server = SERVERS[state.activeServerIdx] || SERVERS[0];
 
   els.iframeSlowBar.style.display = 'none';
   if (els.iframeProgress) els.iframeProgress.style.display = 'block';
   els.iframeLoader.style.display = 'flex';
   els.iframeLoaderText.textContent = `Menghubungkan ke ${server.name}...`;
   setServerStatus('Memuat...', 'loading');
+  updateAntiPopupButton();
+
+  // Resolve numeric TMDB ID for servers that require it (prevents 404 / "Media not found")
+  let tmdbId = item.tmdbId || tmdbIdCache.get(item.id) || null;
+  if (!tmdbId && (server.needsTmdb || server.id === 'vidfast')) {
+    tmdbId = await resolveTmdbId(item);
+    if (currentToken !== state.loadToken) return;
+  }
+
+  // If a TMDB-only server has no TMDB ID for this title, seamlessly fall back to Server 1 (NontonGo)
+  if (server.needsTmdb && !tmdbId) {
+    state.activeServerIdx = 0;
+    server = SERVERS[0];
+    renderServerControls();
+  }
+
+  const embedUrl = server.buildUrl(
+    item.type || 'movie',
+    item.id,
+    tmdbId,
+    state.activeSeason,
+    state.activeEpisode,
+  );
+
+  els.openDirectBtn.href = embedUrl;
+  if (els.slowOpenDirectBtn) els.slowOpenDirectBtn.href = embedUrl;
 
   // Cleanly destroy old iframe (stops background audio on iOS & resets sandbox)
   els.iframeMount.innerHTML = '';
@@ -1245,6 +1295,10 @@ async function openPlayer(item, initialSeason = 1, initialEpisode = 1) {
     const data = await fetchJson(`${CINEMETA_BASE}/meta/${metaType}/${item.id}.json`);
     const meta = data.meta;
     if (meta && state.activeItem?.id === item.id) {
+      if (meta.moviedb_id) {
+        tmdbIdCache.set(item.id, meta.moviedb_id);
+        item.tmdbId = meta.moviedb_id;
+      }
       els.modalTitle.textContent = item.name || meta.name || item.id;
       if (!item.description && meta.description) {
         els.modalSynopsis.textContent = meta.description;
