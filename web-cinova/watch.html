@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinova Web — Nonton Film & Serial Gratis Tanpa Iklan</title>
+  <meta name="description" content="Tonton film dan serial TV terbaru langsung dari browser Anda di Cinova Web dengan multi-server streaming cepat.">
+  <meta name="theme-color" content="#0b0b0f">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="watch.css">
+</head>
+<body>
+  <header class="web-header">
+    <div class="web-header-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/icon.png" alt="Cinova">
+        <span>Cinova</span>
+        <span class="brand-badge">Web</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Kategori">
+        <button class="nav-tab active" data-tab="movie">Film</button>
+        <button class="nav-tab" data-tab="series">Serial TV</button>
+        <button class="nav-tab" data-tab="watchlist">Watchlist</button>
+      </nav>
+
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari film atau serial..."
+          autocomplete="off"
+        />
+        <button id="searchClear" class="search-clear" aria-label="Hapus pencarian">✕</button>
+      </div>
+
+      <a href="index.html" class="apk-link">Unduh APK Android</a>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Featured Hero -->
+    <section id="heroSection" class="hero-banner" style="display:none;"></section>
+
+    <!-- Genre Chips -->
+    <div id="genreBar" class="genre-bar"></div>
+
+    <!-- Section Header -->
+    <div class="section-head">
+      <div>
+        <h2 id="sectionTitle" class="section-title">Film Populer</h2>
+        <span id="sectionCount" class="section-count"></span>
+      </div>
+      <div id="watchlistToolbar" class="watchlist-toolbar" style="display:none;">
+        <button id="exportJsonBtn" class="btn-small">Ekspor JSON</button>
+        <label class="btn-small" style="cursor:pointer;">
+          Impor JSON
+          <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+        </label>
+      </div>
+    </div>
+
+    <!-- Status / Loader -->
+    <div id="statusBox" class="status-box">
+      <div class="spinner"></div>
+      <p>Memuat katalog Cinova...</p>
+    </div>
+
+    <!-- Poster Grid -->
+    <section id="mediaGrid" class="media-grid"></section>
+  </main>
+
+  <!-- Cinema Player Modal -->
+  <div id="playerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="player-modal">
+      <div class="modal-topbar">
+        <div class="modal-title-group">
+          <h2 id="modalTitle">Cinova Player</h2>
+          <p id="modalSubtitle"></p>
+        </div>
+        <button id="modalClose" class="modal-close" aria-label="Tutup pemutar">✕</button>
+      </div>
+
+      <div id="serverBar" class="server-bar"></div>
+
+      <div class="iframe-shell">
+        <iframe
+          id="playerIframe"
+          src="about:blank"
+          allowfullscreen
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          referrerpolicy="origin"
+        ></iframe>
+      </div>
+
+      <div class="modal-details">
+        <div class="modal-actions">
+          <p class="modal-tip">Jika video lambat atau tidak muncul, silakan ganti server di bar atas.</p>
+          <button id="modalWatchlistBtn" class="btn-small">+ Simpan ke Watchlist</button>
+        </div>
+        <p id="modalSynopsis" class="hero-desc" style="margin-bottom:0;"></p>
+
+        <div id="episodesSection" class="episodes-section" style="display:none;">
+          <div class="season-select-row">
+            <h3 style="font-size:15px;font-weight:700;">Daftar Episode</h3>
+            <select id="seasonSelect" class="season-select"></select>
+          </div>
+          <div id="episodesGrid" class="episodes-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="watch.js"></script>
+</body>
+</html>

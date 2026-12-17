@@ -4,6 +4,7 @@ import {
   AppState,
   AppStateStatus,
   BackHandler,
+  Linking,
   ScrollView,
   Text,
   ToastAndroid,
@@ -1485,20 +1486,51 @@ const Player = ({route}: Props): React.JSX.Element => {
     );
   }
 
-  // Show error state
+  // Show error state with instant recovery options (Switch Server / Cinova Web Player / Go Back)
   if (streamError && !isCasting && selectedStream?.type !== 'local') {
+    const webFallbackUrl = `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
+      route.params?.primaryTitle || '',
+    )}`;
+
     return (
-      <SafeAreaView className="bg-black flex-1 justify-center items-center">
+      <SafeAreaView className="bg-black flex-1 justify-center items-center px-6">
         <StatusBar translucent={true} hidden={true} />
         <OrientationLocker orientation={LANDSCAPE} />
-        <AppText className="text-red-500 text-lg text-center mb-4">
-          Failed to load stream. Please try again.
+        <MaterialCommunityIcons
+          name="alert-circle-outline"
+          size={44}
+          color="#ef4444"
+        />
+        <AppText className="text-white text-lg font-semibold text-center mt-3">
+          Stream unavailable on this server
         </AppText>
-        <TouchableOpacity
-          className="bg-red-600 px-4 py-2 rounded-md"
-          onPress={() => navigation.goBack()}>
-          <AppText className="text-white">Go Back</AppText>
-        </TouchableOpacity>
+        <AppText className="text-neutral-400 text-sm text-center mt-1 mb-6 max-w-md">
+          Try switching to another server or watch instantly in Cinova Web Player.
+        </AppText>
+        <View className="flex-row flex-wrap items-center justify-center gap-3">
+          <TouchableOpacity
+            className="bg-neutral-800 px-5 py-2.5 rounded-full"
+            onPress={() => {
+              setActiveTab('server');
+              setShowSettings(true);
+            }}>
+            <AppText className="text-white font-semibold">
+              Switch Server
+            </AppText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="bg-red-600 px-5 py-2.5 rounded-full"
+            onPress={() => Linking.openURL(webFallbackUrl)}>
+            <AppText className="text-white font-semibold">
+              Watch on Cinova Web
+            </AppText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="bg-neutral-900 border border-neutral-700 px-5 py-2.5 rounded-full"
+            onPress={() => navigation.goBack()}>
+            <AppText className="text-neutral-200 font-semibold">Go Back</AppText>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     );
   }
