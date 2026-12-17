@@ -56,7 +56,7 @@ export const themes: {name: string; color: string}[] = [
 export const socialLinks = {
   website: 'https://cinova.loc.cc',
   telegram: 'https://t.me/miraehld',
-  instagram: 'https://www.instagram.com/nanda_yyy',
+  instagram: 'https://www.instagram.com/nanda_.yyy',
   donation: 'https://saweria.co/MiraeZone',
   github: 'https://github.com/nndz865/cinova',
   discord: 'https://t.me/miraehld',
