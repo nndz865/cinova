@@ -2,6 +2,7 @@
 // Uses 6 fast Indonesia-verified unblocked embed servers + instant iframe loader
 const CINEMETA_BASE = 'https://v3-cinemeta.strem.io';
 const WATCHLIST_KEY = 'cinova_web_watchlist_v1';
+const LAST_SERVER_KEY = 'cinova_web_last_server_idx';
 
 // Verified fast HTTP 200 OK servers from Indonesia (fastest first!)
 const SERVERS = [
@@ -246,8 +247,11 @@ const state = {
   tab: 'home', // 'home' | 'movie' | 'series' | 'watchlist'
   genre: 'All',
   query: '',
+  skip: 0,
+  gridItems: [],
   activeItem: null,
-  activeServerIdx: 0,
+  activeServerIdx: Number(localStorage.getItem(LAST_SERVER_KEY) || 0) % SERVERS.length,
+  antiPopup: true,
   activeSeason: 1,
   activeEpisode: 1,
   episodesBySeason: {},
@@ -307,6 +311,8 @@ const els = {
   sectionCount: document.getElementById('sectionCount'),
   watchlistToolbar: document.getElementById('watchlistToolbar'),
   mediaGrid: document.getElementById('mediaGrid'),
+  loadMoreWrap: document.getElementById('loadMoreWrap'),
+  loadMoreBtn: document.getElementById('loadMoreBtn'),
   statusBox: document.getElementById('statusBox'),
   searchInput: document.getElementById('searchInput'),
   searchClear: document.getElementById('searchClear'),
@@ -319,6 +325,9 @@ const els = {
   iframeLoader: document.getElementById('iframeLoader'),
   iframeLoaderText: document.getElementById('iframeLoaderText'),
   nextServerBtn: document.getElementById('nextServerBtn'),
+  reloadServerBtn: document.getElementById('reloadServerBtn'),
+  antiPopupBtn: document.getElementById('antiPopupBtn'),
+  openDirectBtn: document.getElementById('openDirectBtn'),
   modalSynopsis: document.getElementById('modalSynopsis'),
   modalWatchlistBtn: document.getElementById('modalWatchlistBtn'),
   episodesSection: document.getElementById('episodesSection'),
@@ -463,6 +472,7 @@ function renderGrid(items) {
 function renderMultiRows(rows) {
   els.sectionHead.style.display = 'none';
   els.mediaGrid.innerHTML = '';
+  els.loadMoreWrap.style.display = 'none';
   els.statusBox.style.display = 'none';
 
   els.rowsContainer.innerHTML = rows
@@ -522,6 +532,7 @@ async function loadCatalog() {
   if (!q && state.genre === 'Horor Indonesia') {
     els.sectionTitle.textContent = '🇮🇩 Horor Indonesia Pilihan';
     els.sectionCount.textContent = `${INDONESIAN_HORROR.length} film`;
+    els.loadMoreWrap.style.display = 'none';
     renderHero(INDONESIAN_HORROR[0]);
     renderGrid(INDONESIAN_HORROR);
     return;
@@ -530,6 +541,7 @@ async function loadCatalog() {
     const allIndo = [...INDONESIAN_MOVIES, ...INDONESIAN_HORROR];
     els.sectionTitle.textContent = '🇮🇩 Film Indonesia Populer';
     els.sectionCount.textContent = `${allIndo.length} film`;
+    els.loadMoreWrap.style.display = 'none';
     renderHero(allIndo[0]);
     renderGrid(allIndo);
     return;
@@ -541,35 +553,37 @@ async function loadCatalog() {
     els.statusBox.style.display = 'block';
     els.statusBox.innerHTML = '<div class="spinner"></div><p>Memuat semua kategori film Cinova...</p>';
 
-    const [topMovies, topSeries, horrorGlobal, actionMovies, animeMovies] = await Promise.all([
+    const [topMovies, topSeries, horrorGlobal, actionMovies, animeMovies, comedyMovies] = await Promise.all([
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/series/top.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top/genre=Horror.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top/genre=Action.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top/genre=Animation.json`).catch(() => ({metas: []})),
+      fetchJson(`${CINEMETA_BASE}/catalog/movie/top/genre=Comedy.json`).catch(() => ({metas: []})),
     ]);
 
-    const clean = data => (data.metas || []).filter(m => m.id && m.id.startsWith('tt')).slice(0, 24);
+    const clean = data => (data.metas || []).filter(m => m.id && m.id.startsWith('tt'));
     const moviesList = clean(topMovies);
-    if (moviesList[0]) {
-      renderHero(INDONESIAN_HORROR[0]);
-    }
 
     renderMultiRows([
       {title: '🇮🇩 Horor Indonesia Pilihan', items: INDONESIAN_HORROR, genreKey: 'Horor Indonesia'},
       {title: '🇮🇩 Film Indonesia Populer', items: INDONESIAN_MOVIES, genreKey: 'Film Indonesia'},
-      {title: '🔥 Film Populer Dunia', items: moviesList, genreKey: ''},
+      {title: '🔥 Semua Film Populer Dunia', items: moviesList, genreKey: ''},
       {title: '📺 Serial TV & Drama Populer', items: clean(topSeries), genreKey: ''},
       {title: '👻 Horor Dunia Pilihan', items: clean(horrorGlobal), genreKey: 'Horror'},
       {title: '💥 Aksi & Thriller', items: clean(actionMovies), genreKey: 'Action'},
+      {title: '😂 Komedi & Keluarga', items: clean(comedyMovies), genreKey: 'Comedy'},
       {title: '✨ Anime & Animasi', items: clean(animeMovies), genreKey: 'Animation'},
     ]);
     return;
   }
 
-  // Single grid view (search, specific genre, or Movies/Series tab)
+  // Single grid view (search, specific genre, or Movies/Series tab) with Load More pagination
+  state.skip = 0;
+  state.gridItems = [];
   els.rowsContainer.innerHTML = '';
   els.mediaGrid.innerHTML = '';
+  els.loadMoreWrap.style.display = 'none';
   els.statusBox.style.display = 'block';
   els.statusBox.innerHTML = '<div class="spinner"></div><p>Memuat katalog Cinova...</p>';
 
@@ -592,7 +606,7 @@ async function loadCatalog() {
       const remote = [...(moviesData.metas || []), ...(seriesData.metas || [])].filter(
         m => m.id && m.id.startsWith('tt') && !seen.has(m.id),
       );
-      items = [...localMatches, ...remote].slice(0, 60);
+      items = [...localMatches, ...remote];
     } else {
       const catalogType = state.tab === 'series' ? 'series' : 'movie';
       const label = catalogType === 'series' ? 'Serial TV Populer' : 'Film Populer';
@@ -607,10 +621,15 @@ async function loadCatalog() {
             )}.json`;
 
       const data = await fetchJson(url);
-      items = (data.metas || []).filter(m => m.id && m.id.startsWith('tt')).slice(0, 60);
+      items = (data.metas || []).filter(m => m.id && m.id.startsWith('tt'));
+      state.skip = items.length;
+      if (items.length >= 20) {
+        els.loadMoreWrap.style.display = 'flex';
+      }
     }
 
-    els.sectionCount.textContent = `${items.length} judul`;
+    state.gridItems = items;
+    els.sectionCount.textContent = `${items.length} judul dimuat`;
     renderHero(items[0]);
     renderGrid(items);
   } catch (err) {
@@ -618,6 +637,40 @@ async function loadCatalog() {
     els.statusBox.style.display = 'block';
     els.statusBox.innerHTML =
       '<p>Gagal memuat katalog. Periksa koneksi internet lalu muat ulang halaman.</p>';
+  }
+}
+
+async function loadMoreCatalog() {
+  if (state.query.trim() || state.tab === 'watchlist') return;
+  const catalogType = state.tab === 'series' ? 'series' : 'movie';
+  const url =
+    state.genre === 'All'
+      ? `${CINEMETA_BASE}/catalog/${catalogType}/top/skip=${state.skip}.json`
+      : `${CINEMETA_BASE}/catalog/${catalogType}/top/genre=${encodeURIComponent(
+          state.genre,
+        )}&skip=${state.skip}.json`;
+
+  els.loadMoreBtn.textContent = 'Memuat film lainnya...';
+  els.loadMoreBtn.disabled = true;
+  try {
+    const data = await fetchJson(url);
+    const seen = new Set(state.gridItems.map(m => m.id));
+    const more = (data.metas || []).filter(
+      m => m.id && m.id.startsWith('tt') && !seen.has(m.id),
+    );
+    if (more.length === 0) {
+      els.loadMoreWrap.style.display = 'none';
+    } else {
+      state.gridItems = [...state.gridItems, ...more];
+      state.skip += more.length;
+      els.sectionCount.textContent = `${state.gridItems.length} judul dimuat`;
+      renderGrid(state.gridItems);
+    }
+  } catch {
+    els.loadMoreWrap.style.display = 'none';
+  } finally {
+    els.loadMoreBtn.textContent = 'Muat Lebih Banyak Film ↓';
+    els.loadMoreBtn.disabled = false;
   }
 }
 
@@ -636,7 +689,7 @@ function renderServerButtons() {
     '<span class="server-label">Server:</span>' +
     SERVERS.map(
       (srv, idx) =>
-        `<button class="server-btn ${idx === state.activeServerIdx ? 'active' : ''}" data-srv="${idx}">${
+        `<button class="server-btn ${idx === state.activeServerIdx ? 'active' : ''}" data-srv="${idx}"><span class="server-dot"></span>${
           srv.name
         }</button>`,
     ).join('');
@@ -644,6 +697,9 @@ function renderServerButtons() {
   els.serverBar.querySelectorAll('.server-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.activeServerIdx = Number(btn.dataset.srv);
+      try {
+        localStorage.setItem(LAST_SERVER_KEY, String(state.activeServerIdx));
+      } catch {}
       renderServerButtons();
       loadActiveIframe();
     });
@@ -652,8 +708,26 @@ function renderServerButtons() {
 
 function switchToNextServer() {
   state.activeServerIdx = (state.activeServerIdx + 1) % SERVERS.length;
+  try {
+    localStorage.setItem(LAST_SERVER_KEY, String(state.activeServerIdx));
+  } catch {}
   renderServerButtons();
   loadActiveIframe();
+}
+
+function applyAntiPopupAttribute() {
+  if (state.antiPopup) {
+    els.playerIframe.setAttribute(
+      'sandbox',
+      'allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media',
+    );
+    els.antiPopupBtn.classList.add('active');
+    els.antiPopupBtn.textContent = '🛡 Anti-Popup: ON';
+  } else {
+    els.playerIframe.removeAttribute('sandbox');
+    els.antiPopupBtn.classList.remove('active');
+    els.antiPopupBtn.textContent = '🛡 Anti-Popup: OFF';
+  }
 }
 
 function loadActiveIframe() {
@@ -667,7 +741,9 @@ function loadActiveIframe() {
     state.activeEpisode,
   );
 
-  // Show fast loading overlay while iframe connects
+  els.openDirectBtn.href = embedUrl;
+  applyAntiPopupAttribute();
+
   clearTimeout(state.iframeTimeout);
   els.iframeLoader.style.display = 'flex';
   els.iframeLoaderText.textContent = `Menghubungkan ke ${server.name}...`;
@@ -679,10 +755,13 @@ function loadActiveIframe() {
 
   state.iframeTimeout = setTimeout(() => {
     els.iframeLoaderText.textContent =
-      'Server agak lambat — klik "Ganti Server Berikutnya" jika video belum muncul.';
-  }, 6000);
+      'Server agak lambat — klik "Ganti Server" atau "Buka Tab Baru".';
+  }, 5500);
 
-  els.playerIframe.src = embedUrl;
+  els.playerIframe.src = 'about:blank';
+  requestAnimationFrame(() => {
+    els.playerIframe.src = embedUrl;
+  });
 }
 
 function updateWatchlistButtons() {
@@ -869,6 +948,12 @@ document.addEventListener('keydown', e => {
 });
 
 els.nextServerBtn.addEventListener('click', switchToNextServer);
+els.reloadServerBtn.addEventListener('click', loadActiveIframe);
+els.antiPopupBtn.addEventListener('click', () => {
+  state.antiPopup = !state.antiPopup;
+  loadActiveIframe();
+});
+els.loadMoreBtn.addEventListener('click', loadMoreCatalog);
 els.modalWatchlistBtn.addEventListener('click', () => {
   if (state.activeItem) toggleWatchlist(state.activeItem);
 });

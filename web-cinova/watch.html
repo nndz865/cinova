@@ -76,6 +76,11 @@
 
     <!-- Poster Grid -->
     <section id="mediaGrid" class="media-grid"></section>
+
+    <!-- Load More Pagination -->
+    <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
+      <button id="loadMoreBtn" class="btn-secondary">Muat Lebih Banyak Film ↓</button>
+    </div>
   </main>
 
   <!-- Cinema Player Modal -->
@@ -91,6 +96,25 @@
 
       <div id="serverBar" class="server-bar"></div>
 
+      <div class="player-tools-bar">
+        <div class="player-tools-group">
+          <button id="nextServerBtn" class="tool-pill" style="border-color:var(--accent);">
+            ↻ Ganti Server
+          </button>
+          <button id="reloadServerBtn" class="tool-pill">
+            ⟳ Muat Ulang
+          </button>
+          <button id="antiPopupBtn" class="tool-pill active" title="Blokir tab iklan pop-up saat menekan Play">
+            🛡 Anti-Popup: ON
+          </button>
+        </div>
+        <div class="player-tools-group">
+          <a id="openDirectBtn" href="#" target="_blank" rel="noopener" class="tool-pill">
+            ↗ Buka Fullscreen / Tab Baru
+          </a>
+        </div>
+      </div>
+
       <div class="iframe-shell">
         <div id="iframeLoader" class="iframe-loader">
           <div class="spinner"></div>
@@ -100,19 +124,17 @@
           id="playerIframe"
           src="about:blank"
           allowfullscreen
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          webkitallowfullscreen
+          mozallowfullscreen
+          playsinline
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope"
           referrerpolicy="origin"
         ></iframe>
       </div>
 
       <div class="modal-details">
         <div class="modal-actions">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button id="nextServerBtn" class="btn-small" style="border-color:var(--accent);color:#fff;">
-              ↻ Ganti Server Berikutnya
-            </button>
-            <span class="modal-tip">Tip: Server 1 (SuperEmbed) paling cepat di Indonesia.</span>
-          </div>
+          <span class="modal-tip">Jika video tidak muncul di iOS/Android, matikan Anti-Popup atau klik <b>Ganti Server</b> / <b>Buka Tab Baru</b>.</span>
           <button id="modalWatchlistBtn" class="btn-small">+ Simpan ke Watchlist</button>
         </div>
         <p id="modalSynopsis" class="hero-desc" style="margin-bottom:0;"></p>

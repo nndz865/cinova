@@ -724,6 +724,139 @@ button {
   pointer-events: none;
 }
 
+/* Cross-device & Server Switcher Enhancements (Android / iOS / Tablet / Desktop) */
+.web-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.main-wrap {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+.horizontal-strip {
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.horizontal-strip .media-card {
+  scroll-snap-align: start;
+}
+
+.server-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #101017;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.server-btn {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.server-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.server-btn.active .server-dot {
+  background: #fff;
+}
+
+.player-tools-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #13131c;
+  border-bottom: 1px solid var(--border);
+}
+
+.player-tools-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tool-pill {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: all 0.15s ease;
+}
+
+.tool-pill:hover {
+  border-color: var(--accent);
+}
+
+.tool-pill.active {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+@media (max-width: 768px) {
+  .web-header-inner {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .search-wrap {
+    order: 4;
+    flex: 1 1 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+  .modal-backdrop {
+    padding: 0;
+  }
+  .player-modal {
+    border-radius: 0;
+    min-height: 100vh;
+    border: none;
+  }
+  .btn-primary,
+  .btn-secondary,
+  .tool-pill,
+  .server-btn {
+    min-height: 42px;
+  }
+}
+
 @media (max-width: 640px) {
   .hero-body {
     padding: 22px;

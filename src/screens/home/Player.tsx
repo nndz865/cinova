@@ -501,11 +501,16 @@ const Player = ({route}: Props): React.JSX.Element => {
     onProgressSaved: saveContinueWatchingProgress,
   });
 
-  // Cinova Sleep Timer (minutes remaining; null = off) & Skip Intro (+85s)
+  // Cinova Sleep Timer (minutes remaining; null = off) & Skip Intro (+85s) & Playback Failure state
   const SLEEP_TIMER_PRESETS = useMemo(() => [15, 30, 45, 60], []);
   const [sleepTimerMinutes, setSleepTimerMinutes] = useState<number | null>(
     null,
   );
+  const [playbackFailed, setPlaybackFailed] = useState(false);
+
+  useEffect(() => {
+    setPlaybackFailed(false);
+  }, [selectedStream?.link]);
 
   useEffect(() => {
     if (sleepTimerMinutes === null) {
@@ -912,11 +917,14 @@ const Player = ({route}: Props): React.JSX.Element => {
       }
 
       if (!switchToNextStream()) {
-        ToastAndroid.show(
-          'Video could not be played, try again later',
-          ToastAndroid.SHORT,
-        );
-        navigation.goBack();
+        setToast('Server gagal memutar, pilih server lain atau Cinova Web', 3000);
+        if (Platform.OS === 'android') {
+          ToastAndroid.show(
+            'Video could not be played, try another server or Cinova Web',
+            ToastAndroid.SHORT,
+          );
+        }
+        setPlaybackFailed(true);
       }
       setShowControls(true);
     },
@@ -1516,7 +1524,7 @@ const Player = ({route}: Props): React.JSX.Element => {
   }
 
   // Show error state with working inline Server Switcher + Cinova Web Player fallback
-  if (streamError && !isCasting && selectedStream?.type !== 'local') {
+  if ((streamError || playbackFailed) && !isCasting && selectedStream?.type !== 'local') {
     const webFallbackUrl = `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
       route.params?.primaryTitle || '',
     )}`;
@@ -2087,6 +2095,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                         accentColor={primary}
                         icon="dns"
                         onPress={() => {
+                          setPlaybackFailed(false);
                           setSelectedStream(track);
                           appliedPersistedLocalVideoRef.current = true;
                           if (activeEpisodeKey) {
@@ -2097,6 +2106,21 @@ const Player = ({route}: Props): React.JSX.Element => {
                         }}
                       />
                     ))}
+                  <PlayerMenuRow
+                    title="Cinova Web (6 Fast Servers)"
+                    detail="Browser"
+                    selected={false}
+                    accentColor={primary}
+                    icon="public"
+                    onPress={() => {
+                      setShowSettings(false);
+                      Linking.openURL(
+                        `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
+                          route.params?.primaryTitle || '',
+                        )}`,
+                      );
+                    }}
+                  />
 
                   {/* Local video option, mirrors the subtitle screen's
                       "Add external file" entry above */}
