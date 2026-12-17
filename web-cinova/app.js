@@ -111,16 +111,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const indoMovies = [
     {id: 'tt11013610', name: 'KKN di Desa Penari', year: '2022', tag: 'Horor ID'},
     {id: 'tt7076834', name: 'Pengabdi Setan', year: '2017', tag: 'Horor ID'},
+    {id: 'tt16915972', name: 'Pengabdi Setan 2', year: '2022', tag: 'Horor ID'},
     {id: 'tt27004148', name: 'Siksa Kubur', year: '2024', tag: 'Horor ID'},
     {id: 'tt23136186', name: 'Sewu Dino', year: '2023', tag: 'Horor ID'},
     {id: 'tt9000302', name: 'Perempuan Tanah Jahanam', year: '2019', tag: 'Horor ID'},
     {id: 'tt28763074', name: 'Badarawuhi di Desa Penari', year: '2024', tag: 'Horor ID'},
     {id: 'tt18436986', name: 'Qodrat', year: '2022', tag: 'Horor ID'},
     {id: 'tt30750109', name: 'Pemandi Jenazah', year: '2024', tag: 'Horor ID'},
+    {id: 'tt10562872', name: 'Ratu Ilmu Hitam', year: '2019', tag: 'Horor ID'},
+    {id: 'tt11509184', name: 'Waktu Maghrib', year: '2023', tag: 'Horor ID'},
     {id: 'tt28856462', name: 'Agak Laen', year: '2024', tag: 'Film ID'},
     {id: 'tt1899353', name: 'The Raid', year: '2011', tag: 'Aksi ID'},
+    {id: 'tt2265171', name: 'The Raid 2', year: '2014', tag: 'Aksi ID'},
     {id: 'tt13484872', name: 'Mencuri Raden Saleh', year: '2022', tag: 'Film ID'},
     {id: 'tt27490380', name: '13 Bom di Jakarta', year: '2023', tag: 'Aksi ID'},
+    {id: 'tt16358384', name: 'Ngeri-Ngeri Sedap', year: '2022', tag: 'Film ID'},
+    {id: 'tt28630624', name: 'The Shadow Strays', year: '2024', tag: 'Aksi ID'},
   ];
 
   const renderShowcaseCard = item => {
@@ -157,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .then(data => {
         const list = (data.metas || [])
           .filter(m => m.id && m.id.startsWith('tt'))
-          .slice(0, 18)
+          .slice(0, 30)
           .map(m => ({
             id: m.id,
             name: m.name,

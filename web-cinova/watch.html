@@ -2,9 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Cinova Web — Nonton Film, Horor Indonesia & Serial Gratis</title>
-  <meta name="description" content="Tonton film Horor Indonesia, Film Indonesia, film populer dunia, anime, dan serial TV langsung di Cinova Web dengan 6 server streaming cepat.">
+  <meta name="description" content="Tonton film Horor Indonesia, Film Indonesia, film populer dunia, anime, dan serial TV langsung di Cinova Web dengan 8 server streaming cepat tanpa hambatan.">
   <meta name="theme-color" content="#0b0b0f">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +79,8 @@
     <!-- Poster Grid -->
     <section id="mediaGrid" class="media-grid"></section>
 
-    <!-- Load More Pagination -->
+    <!-- Load More Pagination + Auto Infinite Scroll -->
+    <div id="infiniteSentinel" style="height:1px;"></div>
     <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
       <button id="loadMoreBtn" class="btn-secondary">Muat Lebih Banyak Film ↓</button>
     </div>
@@ -94,47 +97,56 @@
         <button id="modalClose" class="modal-close" aria-label="Tutup pemutar">✕</button>
       </div>
 
-      <div id="serverBar" class="server-bar"></div>
+      <div class="server-controls-wrap">
+        <div class="server-quick-row">
+          <label for="serverSelect" class="server-label">Pilih Server:</label>
+          <select id="serverSelect" class="server-select-mobile" aria-label="Pilih Server Streaming"></select>
+          <span id="serverStatusBadge" class="server-status-badge">Siap</span>
+        </div>
+        <div id="serverBar" class="server-bar" role="tablist" aria-label="Daftar Server"></div>
+      </div>
 
       <div class="player-tools-bar">
         <div class="player-tools-group">
-          <button id="nextServerBtn" class="tool-pill" style="border-color:var(--accent);">
+          <button id="nextServerBtn" class="tool-pill tool-pill-primary" title="Shortcut: N">
             ↻ Ganti Server
           </button>
-          <button id="reloadServerBtn" class="tool-pill">
+          <button id="reloadServerBtn" class="tool-pill" title="Shortcut: R">
             ⟳ Muat Ulang
           </button>
-          <button id="antiPopupBtn" class="tool-pill active" title="Blokir tab iklan pop-up saat menekan Play">
-            🛡 Anti-Popup: ON
+          <button id="fullscreenBtn" class="tool-pill" title="Shortcut: F">
+            ⛶ Fullscreen
+          </button>
+          <button id="antiPopupBtn" class="tool-pill" title="Mode Sandbox Anti-Popup (matikan jika video tidak muncul)">
+            🛡 Anti-Popup: OFF
           </button>
         </div>
         <div class="player-tools-group">
-          <a id="openDirectBtn" href="#" target="_blank" rel="noopener" class="tool-pill">
-            ↗ Buka Fullscreen / Tab Baru
+          <a id="openDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="tool-pill">
+            ↗ Buka Tab Baru
           </a>
         </div>
       </div>
 
-      <div class="iframe-shell">
+      <div id="iframeShell" class="iframe-shell">
         <div id="iframeLoader" class="iframe-loader">
           <div class="spinner"></div>
           <p id="iframeLoaderText">Menghubungkan ke server tercepat...</p>
         </div>
-        <iframe
-          id="playerIframe"
-          src="about:blank"
-          allowfullscreen
-          webkitallowfullscreen
-          mozallowfullscreen
-          playsinline
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope"
-          referrerpolicy="origin"
-        ></iframe>
+        <div id="iframeSlowBar" class="iframe-slow-bar" style="display:none;">
+          <span>Server lambat atau gagal memuat?</span>
+          <div class="iframe-slow-actions">
+            <button id="slowNextServerBtn" class="tool-pill tool-pill-primary">Coba Server Berikutnya →</button>
+            <a id="slowOpenDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="tool-pill">Tab Baru ↗</a>
+            <button id="slowDismissBtn" class="tool-pill" aria-label="Tutup pemberitahuan">✕</button>
+          </div>
+        </div>
+        <div id="iframeMount" class="iframe-mount"></div>
       </div>
 
       <div class="modal-details">
         <div class="modal-actions">
-          <span class="modal-tip">Jika video tidak muncul di iOS/Android, matikan Anti-Popup atau klik <b>Ganti Server</b> / <b>Buka Tab Baru</b>.</span>
+          <span class="modal-tip">Tips: Klik <b>Ganti Server</b> (atau tombol angka <b>1–8</b> di Desktop) jika buffering atau video belum tersedia.</span>
           <button id="modalWatchlistBtn" class="btn-small">+ Simpan ke Watchlist</button>
         </div>
         <p id="modalSynopsis" class="hero-desc" style="margin-bottom:0;"></p>

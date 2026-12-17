@@ -1,6 +1,6 @@
 import {useQuery} from '@tanstack/react-query';
 import {useState, useEffect, useMemo, useRef} from 'react';
-import {ToastAndroid} from 'react-native';
+import {Platform, ToastAndroid} from 'react-native';
 import {providerManager} from '../services/ProviderManager';
 import {settingsStorage} from '../storage';
 import {ifExists} from '../file/ifExists';
@@ -145,19 +145,35 @@ export const useStream = ({
     if (error) {
       console.error('Stream fetch error:', error);
       const errorMessage = error?.message || 'No stream found, try again later';
-      ToastAndroid.show(errorMessage, ToastAndroid.SHORT);
+      if (Platform.OS === 'android') {
+        ToastAndroid.show(errorMessage, ToastAndroid.SHORT);
+      }
     }
   }, [error]);
 
-  const switchToNextStream = () => {
+  const switchToNextStream = (wrap = false) => {
     if (streamData && streamData.length > 0) {
-      const currentIndex = streamData.indexOf(selectedStream);
-      if (currentIndex < streamData.length - 1) {
-        setSelectedStream(streamData[currentIndex + 1]);
-        ToastAndroid.show(
-          'Video could not be played, Trying next server',
-          ToastAndroid.SHORT,
-        );
+      const currentIndex = streamData.findIndex(
+        s => s.link === selectedStream?.link,
+      );
+      let nextIndex = -1;
+      if (currentIndex === -1) {
+        nextIndex = 0;
+      } else if (currentIndex < streamData.length - 1) {
+        nextIndex = currentIndex + 1;
+      } else if (wrap && streamData.length > 1) {
+        nextIndex = 0;
+      }
+
+      if (nextIndex !== -1) {
+        const nextStream = streamData[nextIndex];
+        setSelectedStream(nextStream);
+        if (Platform.OS === 'android') {
+          ToastAndroid.show(
+            `Switching to ${nextStream.server || `Server ${nextIndex + 1}`}`,
+            ToastAndroid.SHORT,
+          );
+        }
         return true;
       }
     }

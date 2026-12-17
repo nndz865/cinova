@@ -1,58 +1,83 @@
-// Cinova Web Player — Multi-Row Home (Horor Indonesia + Film Indonesia + Global + TV + Anime)
-// Uses 6 fast Indonesia-verified unblocked embed servers + instant iframe loader
+// Cinova Web Player — Cross-Device Switch Server (Android/iOS/Tablet/Desktop)
+// 8 verified fast unblocked embed servers + full infinite movie catalog
 const CINEMETA_BASE = 'https://v3-cinemeta.strem.io';
 const WATCHLIST_KEY = 'cinova_web_watchlist_v1';
-const LAST_SERVER_KEY = 'cinova_web_last_server_idx';
+const LAST_SERVER_KEY = 'cinova_web_last_server_idx_v2';
+const ANTIPOPUP_KEY = 'cinova_web_antipopup_v1';
 
-// Verified fast HTTP 200 OK servers from Indonesia (fastest first!)
+// 8 verified HTTP 200 OK fast servers reachable from Indonesia (no dead domains)
 const SERVERS = [
   {
-    id: 'multiembed',
-    name: 'Server 1 (SuperEmbed ⚡)',
-    buildUrl: (type, id, s, e) =>
-      type === 'series'
-        ? `https://multiembed.mov/?video_id=${id}&s=${s}&e=${e}`
-        : `https://multiembed.mov/?video_id=${id}`,
-  },
-  {
     id: 'vidfast',
-    name: 'Server 2 (VidFast)',
+    name: 'Server 1 · VidFast HD ⚡',
+    shortName: 'VidFast HD',
     buildUrl: (type, id, s, e) =>
       type === 'series'
-        ? `https://vidfast.pro/tv/${id}/${s}/${e}`
-        : `https://vidfast.pro/movie/${id}`,
+        ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true`
+        : `https://vidfast.pro/movie/${id}?autoPlay=true`,
   },
   {
-    id: 'vidsrc_nl',
-    name: 'Server 3 (VidSrc NL)',
+    id: 'nontongo',
+    name: 'Server 2 · NontonGo 🇮🇩',
+    shortName: 'NontonGo ID',
     buildUrl: (type, id, s, e) =>
       type === 'series'
-        ? `https://player.vidsrc.nl/embed/tv/${id}/${s}/${e}`
-        : `https://player.vidsrc.nl/embed/movie/${id}`,
+        ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}`
+        : `https://www.nontongo.win/embed/movie/${id}`,
   },
   {
-    id: 'vidsrc_vip',
-    name: 'Server 4 (VidSrc VIP)',
+    id: 'vidsrc_net',
+    name: 'Server 3 · VidSrc Net ⚡',
+    shortName: 'VidSrc Net',
     buildUrl: (type, id, s, e) =>
       type === 'series'
-        ? `https://vidsrc.vip/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.vip/embed/movie/${id}`,
+        ? `https://vidsrc.net/embed/tv/${id}/${s}/${e}`
+        : `https://vidsrc.net/embed/movie/${id}`,
   },
   {
     id: 'vidsrc_to',
-    name: 'Server 5 (VidSrc TO)',
+    name: 'Server 4 · VidSrc TO',
+    shortName: 'VidSrc TO',
     buildUrl: (type, id, s, e) =>
       type === 'series'
         ? `https://vidsrc.to/embed/tv/${id}/${s}/${e}`
         : `https://vidsrc.to/embed/movie/${id}`,
   },
   {
-    id: 'embed_su',
-    name: 'Server 6 (Embed SU)',
+    id: 'vidnest',
+    name: 'Server 5 · VidNest ⚡',
+    shortName: 'VidNest',
     buildUrl: (type, id, s, e) =>
       type === 'series'
-        ? `https://embed.su/embed/tv/${id}/${s}/${e}`
-        : `https://embed.su/embed/movie/${id}`,
+        ? `https://vidnest.fun/tv/${id}/${s}/${e}`
+        : `https://vidnest.fun/movie/${id}`,
+  },
+  {
+    id: 'vidsrc_su',
+    name: 'Server 6 · VidSrc SU',
+    shortName: 'VidSrc SU',
+    buildUrl: (type, id, s, e) =>
+      type === 'series'
+        ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}`
+        : `https://vidsrc.su/embed/movie/${id}`,
+  },
+  {
+    id: 'vidrock',
+    name: 'Server 7 · VidRock HD',
+    shortName: 'VidRock HD',
+    buildUrl: (type, id, s, e) =>
+      type === 'series'
+        ? `https://vidrock.net/tv/${id}/${s}/${e}`
+        : `https://vidrock.net/movie/${id}`,
+  },
+  {
+    id: 'multiembed',
+    name: 'Server 8 · SuperEmbed',
+    shortName: 'SuperEmbed',
+    buildUrl: (type, id, s, e) =>
+      type === 'series'
+        ? `https://multiembed.mov/?video_id=${id}&s=${s}&e=${e}`
+        : `https://multiembed.mov/?video_id=${id}`,
   },
 ];
 
@@ -79,6 +104,17 @@ const INDONESIAN_HORROR = [
     poster: 'https://images.metahub.space/poster/small/tt7076834/img',
     description:
       'Setelah ibu mereka meninggal karena penyakit aneh selama tiga tahun, teror mengerikan mulai menghantui keluarga Rini.',
+  },
+  {
+    id: 'tt16915972',
+    type: 'movie',
+    name: 'Pengabdi Setan 2: Communion',
+    releaseInfo: '2022',
+    imdbRating: '6.7',
+    genres: ['Horror', 'Thriller', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt16915972/img',
+    description:
+      'Keluarga Rini pindah ke rumah susun demi keamanan, namun badai dahsyat justru membuka teror baru yang jauh lebih mengerikan.',
   },
   {
     id: 'tt27004148',
@@ -168,6 +204,61 @@ const INDONESIAN_HORROR = [
     description:
       'Risa memiliki kemampuan melihat makhluk gaib dan bersahabat dengan tiga anak hantu Belanda hingga teror baru muncul.',
   },
+  {
+    id: 'tt8765496',
+    type: 'movie',
+    name: 'Sebelum Iblis Menjemput',
+    releaseInfo: '2018',
+    imdbRating: '6.0',
+    genres: ['Horror', 'Thriller', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt8765496/img',
+    description:
+      'Alfie mengunjungi vila tua ayahnya yang sekarat dan mengungkap perjanjian kelam masa lalu dengan kekuatan iblis.',
+  },
+  {
+    id: 'tt10562872',
+    type: 'movie',
+    name: 'Ratu Ilmu Hitam',
+    releaseInfo: '2019',
+    imdbRating: '6.5',
+    genres: ['Horror', 'Thriller', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt10562872/img',
+    description:
+      'Tiga sahabat kembali mengunjungi panti asuhan tempat mereka dibesarkan, namun terjebak dalam teror ilmu hitam mematikan.',
+  },
+  {
+    id: 'tt11509184',
+    type: 'movie',
+    name: 'Waktu Maghrib',
+    releaseInfo: '2023',
+    imdbRating: '6.2',
+    genres: ['Horror', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt11509184/img',
+    description:
+      'Sumpah serapah yang terucap tepat saat azan maghrib memicu rentetan teror gaib mengerikan di sebuah desa.',
+  },
+  {
+    id: 'tt28668443',
+    type: 'movie',
+    name: 'Siksa Neraka',
+    releaseInfo: '2023',
+    imdbRating: '5.3',
+    genres: ['Horror', 'Thriller', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt28668443/img',
+    description:
+      'Empat bersaudara terseret arus sungai deras di malam hari dan terbangun di alam mengerikan penuh balasan dosa.',
+  },
+  {
+    id: 'tt30789460',
+    type: 'movie',
+    name: 'Vina: Sebelum 7 Hari',
+    releaseInfo: '2024',
+    imdbRating: '5.4',
+    genres: ['Horror', 'Drama', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt30789460/img',
+    description:
+      'Arwah Vina merasuki sahabatnya untuk mengungkap kebenaran di balik kematiannya yang penuh misteri.',
+  },
 ];
 
 // Curated Indonesian Popular Movies (Verified IMDb IDs)
@@ -227,12 +318,91 @@ const INDONESIAN_MOVIES = [
     description:
       'Kota Jakarta mencekam ketika jaringan teroris menyebar 13 bom dan mengancam meledakkannya setiap 8 jam.',
   },
+  {
+    id: 'tt16358384',
+    type: 'movie',
+    name: 'Ngeri-Ngeri Sedap',
+    releaseInfo: '2022',
+    imdbRating: '8.0',
+    genres: ['Comedy', 'Drama', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt16358384/img',
+    description:
+      'Pak Domu dan Mak Domu pura-pura bertengkar hebat demi membuat anak-anak perantau mereka pulang kampung ke Danau Toba.',
+  },
+  {
+    id: 'tt21262270',
+    type: 'movie',
+    name: 'Miracle in Cell No. 7',
+    releaseInfo: '2022',
+    imdbRating: '7.7',
+    genres: ['Drama', 'Comedy', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt21262270/img',
+    description:
+      'Dodo Rozak, seorang ayah dengan keterbatasan intelektual, dipenjara atas tuduhan palsu dan dibantu narapidana lain bertemu putrinya.',
+  },
+  {
+    id: 'tt6116856',
+    type: 'movie',
+    name: 'The Night Comes for Us',
+    releaseInfo: '2018',
+    imdbRating: '6.9',
+    genres: ['Action', 'Crime', 'Thriller', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt6116856/img',
+    description:
+      'Mantan algojo triad membangkang demi menyelamatkan nyawa seorang gadis kecil dan harus melawan seluruh sindikat pembunuh bayaran.',
+  },
+  {
+    id: 'tt11564570',
+    type: 'movie',
+    name: 'The Big 4',
+    releaseInfo: '2022',
+    imdbRating: '6.1',
+    genres: ['Action', 'Comedy', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt11564570/img',
+    description:
+      'Seorang detektif jujur bekerja sama dengan empat pensiunan pembunuh bayaran eksentrik demi melacak pembunuh ayahnya.',
+  },
+  {
+    id: 'tt28630624',
+    type: 'movie',
+    name: 'The Shadow Strays',
+    releaseInfo: '2024',
+    imdbRating: '6.5',
+    genres: ['Action', 'Crime', 'Thriller', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt28630624/img',
+    description:
+      'Pembunuh bayaran muda berjuluk 13 menentang mentornya demi menyelamatkan seorang anak laki-laki dari sindikat kriminal.',
+  },
+  {
+    id: 'tt32268454',
+    type: 'movie',
+    name: 'Ipar Adalah Maut',
+    releaseInfo: '2024',
+    imdbRating: '6.7',
+    genres: ['Drama', 'Romance', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt32268454/img',
+    description:
+      'Keharmonisan rumah tangga Nisa dan Aris retak perlahan sejak adik kandung Nisa datang tinggal serumah.',
+  },
+  {
+    id: 'tt1301590',
+    type: 'movie',
+    name: 'Laskar Pelangi',
+    releaseInfo: '2008',
+    imdbRating: '7.9',
+    genres: ['Drama', 'Family', 'Indonesia'],
+    poster: 'https://images.metahub.space/poster/small/tt1301590/img',
+    description:
+      'Kisah inspiratif sepuluh anak di Pulau Belitung yang berjuang meraih mimpi meski bersekolah di gedung tua yang hampir roboh.',
+  },
 ];
 
 const GENRES = [
   {key: 'All', label: 'Beranda Lengkap'},
   {key: 'Horor Indonesia', label: '🇮🇩 Horor Indonesia'},
   {key: 'Film Indonesia', label: '🇮🇩 Film Indonesia'},
+  {key: 'TopRated', label: '⭐ Rating Tertinggi'},
+  {key: 'Newest', label: '🆕 Terbaru'},
   {key: 'Horror', label: 'Horror'},
   {key: 'Action', label: 'Action'},
   {key: 'Sci-Fi', label: 'Sci-Fi'},
@@ -241,7 +411,26 @@ const GENRES = [
   {key: 'Drama', label: 'Drama'},
   {key: 'Animation', label: 'Anime & Animasi'},
   {key: 'Romance', label: 'Romance'},
+  {key: 'Crime', label: 'Crime'},
+  {key: 'Fantasy', label: 'Fantasy'},
+  {key: 'Mystery', label: 'Mystery'},
 ];
+
+function loadSavedServerIdx() {
+  try {
+    const val = Number(localStorage.getItem(LAST_SERVER_KEY));
+    if (Number.isInteger(val) && val >= 0 && val < SERVERS.length) return val;
+  } catch {}
+  return 0;
+}
+
+function loadSavedAntiPopup() {
+  try {
+    return localStorage.getItem(ANTIPOPUP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 const state = {
   tab: 'home', // 'home' | 'movie' | 'series' | 'watchlist'
@@ -249,14 +438,18 @@ const state = {
   query: '',
   skip: 0,
   gridItems: [],
+  isLoadingMore: false,
+  hasMore: false,
   activeItem: null,
-  activeServerIdx: Number(localStorage.getItem(LAST_SERVER_KEY) || 0) % SERVERS.length,
-  antiPopup: true,
+  activeServerIdx: loadSavedServerIdx(),
+  antiPopup: loadSavedAntiPopup(), // Default OFF so all servers play seamlessly on Android/iOS/Tablet/Desktop!
+  triedServers: new Set(),
   activeSeason: 1,
   activeEpisode: 1,
   episodesBySeason: {},
   watchlist: loadWatchlist(),
   iframeTimeout: null,
+  loadToken: 0,
 };
 
 function loadWatchlist() {
@@ -311,6 +504,7 @@ const els = {
   sectionCount: document.getElementById('sectionCount'),
   watchlistToolbar: document.getElementById('watchlistToolbar'),
   mediaGrid: document.getElementById('mediaGrid'),
+  infiniteSentinel: document.getElementById('infiniteSentinel'),
   loadMoreWrap: document.getElementById('loadMoreWrap'),
   loadMoreBtn: document.getElementById('loadMoreBtn'),
   statusBox: document.getElementById('statusBox'),
@@ -320,12 +514,20 @@ const els = {
   modalTitle: document.getElementById('modalTitle'),
   modalSubtitle: document.getElementById('modalSubtitle'),
   modalClose: document.getElementById('modalClose'),
+  serverSelect: document.getElementById('serverSelect'),
+  serverStatusBadge: document.getElementById('serverStatusBadge'),
   serverBar: document.getElementById('serverBar'),
-  playerIframe: document.getElementById('playerIframe'),
+  iframeShell: document.getElementById('iframeShell'),
+  iframeMount: document.getElementById('iframeMount'),
   iframeLoader: document.getElementById('iframeLoader'),
   iframeLoaderText: document.getElementById('iframeLoaderText'),
+  iframeSlowBar: document.getElementById('iframeSlowBar'),
+  slowNextServerBtn: document.getElementById('slowNextServerBtn'),
+  slowOpenDirectBtn: document.getElementById('slowOpenDirectBtn'),
+  slowDismissBtn: document.getElementById('slowDismissBtn'),
   nextServerBtn: document.getElementById('nextServerBtn'),
   reloadServerBtn: document.getElementById('reloadServerBtn'),
+  fullscreenBtn: document.getElementById('fullscreenBtn'),
   antiPopupBtn: document.getElementById('antiPopupBtn'),
   openDirectBtn: document.getElementById('openDirectBtn'),
   modalSynopsis: document.getElementById('modalSynopsis'),
@@ -405,7 +607,7 @@ function renderHero(item) {
       </div>
       <h1 class="hero-title">${escapeHtml(item.name)}</h1>
       <p class="hero-desc">${escapeHtml(
-        item.description || 'Streaming bebas iklan langsung di browser dengan multi-server cepat Cinova.',
+        item.description || 'Streaming cepat langsung di Android, iOS, Tablet & Desktop dengan 8 server Cinova.',
       )}</p>
       <div class="hero-actions">
         <button class="btn-primary" id="heroWatchBtn">▶ Tonton Sekarang</button>
@@ -446,8 +648,10 @@ function buildCardHtml(item, keyAttr) {
   `;
 }
 
-function renderGrid(items) {
-  els.rowsContainer.innerHTML = '';
+function renderGrid(items, {keepRows = false} = {}) {
+  if (!keepRows) {
+    els.rowsContainer.innerHTML = '';
+  }
   els.sectionHead.style.display = 'flex';
   els.statusBox.style.display = 'none';
   if (!items || items.length === 0) {
@@ -469,10 +673,14 @@ function renderGrid(items) {
   });
 }
 
+function setActiveNavTab(tabKey) {
+  state.tab = tabKey;
+  document.querySelectorAll('.nav-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tabKey);
+  });
+}
+
 function renderMultiRows(rows) {
-  els.sectionHead.style.display = 'none';
-  els.mediaGrid.innerHTML = '';
-  els.loadMoreWrap.style.display = 'none';
   els.statusBox.style.display = 'none';
 
   els.rowsContainer.innerHTML = rows
@@ -486,8 +694,10 @@ function renderMultiRows(rows) {
             <span class="section-count">${row.items.length} judul</span>
           </div>
           ${
-            row.genreKey
-              ? `<button class="btn-small row-see-all" data-genre="${row.genreKey}">Lihat semua →</button>`
+            row.genreKey || row.targetTab
+              ? `<button class="btn-small row-see-all" data-genre="${row.genreKey || 'All'}" data-tab="${
+                  row.targetTab || ''
+                }">Lihat semua →</button>`
               : ''
           }
         </div>
@@ -511,12 +721,35 @@ function renderMultiRows(rows) {
 
   els.rowsContainer.querySelectorAll('.row-see-all').forEach(btn => {
     btn.addEventListener('click', () => {
-      state.genre = btn.dataset.genre;
+      const targetTab = btn.dataset.tab;
+      if (targetTab) {
+        setActiveNavTab(targetTab);
+      }
+      state.genre = btn.dataset.genre || 'All';
       renderGenres();
       loadCatalog();
       window.scrollTo({top: 0, behavior: 'smooth'});
     });
   });
+}
+
+function buildCatalogUrl(catalogType, genre, skip = 0) {
+  const skipPart = skip > 0 ? `/skip=${skip}` : '';
+  if (genre === 'TopRated') {
+    return `${CINEMETA_BASE}/catalog/${catalogType}/imdbRating${skipPart}.json`;
+  }
+  if (genre === 'Newest') {
+    return `${CINEMETA_BASE}/catalog/${catalogType}/year${skipPart}.json`;
+  }
+  if (genre === 'All') {
+    return `${CINEMETA_BASE}/catalog/${catalogType}/top${skipPart}.json`;
+  }
+  if (skip > 0) {
+    return `${CINEMETA_BASE}/catalog/${catalogType}/top/genre=${encodeURIComponent(
+      genre,
+    )}&skip=${skip}.json`;
+  }
+  return `${CINEMETA_BASE}/catalog/${catalogType}/top/genre=${encodeURIComponent(genre)}.json`;
 }
 
 async function loadCatalog() {
@@ -526,10 +759,12 @@ async function loadCatalog() {
   }
 
   els.watchlistToolbar.style.display = 'none';
+  state.hasMore = false;
   const q = state.query.trim();
 
   // Curated local Indonesian genres (instant load, zero latency!)
   if (!q && state.genre === 'Horor Indonesia') {
+    state.gridItems = INDONESIAN_HORROR;
     els.sectionTitle.textContent = '🇮🇩 Horor Indonesia Pilihan';
     els.sectionCount.textContent = `${INDONESIAN_HORROR.length} film`;
     els.loadMoreWrap.style.display = 'none';
@@ -539,6 +774,7 @@ async function loadCatalog() {
   }
   if (!q && state.genre === 'Film Indonesia') {
     const allIndo = [...INDONESIAN_MOVIES, ...INDONESIAN_HORROR];
+    state.gridItems = allIndo;
     els.sectionTitle.textContent = '🇮🇩 Film Indonesia Populer';
     els.sectionCount.textContent = `${allIndo.length} film`;
     els.loadMoreWrap.style.display = 'none';
@@ -547,15 +783,30 @@ async function loadCatalog() {
     return;
   }
 
-  // Full multi-row Homepage when on 'home' tab and genre === 'All' and no search query
+  // Full multi-row Homepage + Infinite All-Movies Grid underneath!
   if (!q && state.tab === 'home' && state.genre === 'All') {
     renderHero(INDONESIAN_HORROR[0]);
+    els.rowsContainer.innerHTML = '';
+    els.mediaGrid.innerHTML = '';
+    els.sectionHead.style.display = 'none';
+    els.loadMoreWrap.style.display = 'none';
     els.statusBox.style.display = 'block';
     els.statusBox.innerHTML = '<div class="spinner"></div><p>Memuat semua kategori film Cinova...</p>';
 
-    const [topMovies, topSeries, horrorGlobal, actionMovies, animeMovies, comedyMovies] = await Promise.all([
+    const [
+      topMovies,
+      topMoviesPage2,
+      topSeries,
+      topRatedMovies,
+      horrorGlobal,
+      actionMovies,
+      animeMovies,
+      comedyMovies,
+    ] = await Promise.all([
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top.json`).catch(() => ({metas: []})),
+      fetchJson(`${CINEMETA_BASE}/catalog/movie/top/skip=50.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/series/top.json`).catch(() => ({metas: []})),
+      fetchJson(`${CINEMETA_BASE}/catalog/movie/imdbRating.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top/genre=Horror.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top/genre=Action.json`).catch(() => ({metas: []})),
       fetchJson(`${CINEMETA_BASE}/catalog/movie/top/genre=Animation.json`).catch(() => ({metas: []})),
@@ -563,22 +814,45 @@ async function loadCatalog() {
     ]);
 
     const clean = data => (data.metas || []).filter(m => m.id && m.id.startsWith('tt'));
-    const moviesList = clean(topMovies);
+    const moviesPage1 = clean(topMovies);
+    const moviesPage2 = clean(topMoviesPage2);
 
     renderMultiRows([
       {title: '🇮🇩 Horor Indonesia Pilihan', items: INDONESIAN_HORROR, genreKey: 'Horor Indonesia'},
       {title: '🇮🇩 Film Indonesia Populer', items: INDONESIAN_MOVIES, genreKey: 'Film Indonesia'},
-      {title: '🔥 Semua Film Populer Dunia', items: moviesList, genreKey: ''},
-      {title: '📺 Serial TV & Drama Populer', items: clean(topSeries), genreKey: ''},
-      {title: '👻 Horor Dunia Pilihan', items: clean(horrorGlobal), genreKey: 'Horror'},
-      {title: '💥 Aksi & Thriller', items: clean(actionMovies), genreKey: 'Action'},
-      {title: '😂 Komedi & Keluarga', items: clean(comedyMovies), genreKey: 'Comedy'},
-      {title: '✨ Anime & Animasi', items: clean(animeMovies), genreKey: 'Animation'},
+      {title: '🔥 Film Populer Dunia', items: moviesPage1, targetTab: 'movie', genreKey: 'All'},
+      {title: '📺 Serial TV & Drama Populer', items: clean(topSeries), targetTab: 'series', genreKey: 'All'},
+      {title: '⭐ Rating Tertinggi IMDb', items: clean(topRatedMovies), targetTab: 'movie', genreKey: 'TopRated'},
+      {title: '👻 Horor Dunia Pilihan', items: clean(horrorGlobal), targetTab: 'movie', genreKey: 'Horror'},
+      {title: '💥 Aksi & Thriller', items: clean(actionMovies), targetTab: 'movie', genreKey: 'Action'},
+      {title: '😂 Komedi & Keluarga', items: clean(comedyMovies), targetTab: 'movie', genreKey: 'Comedy'},
+      {title: '✨ Anime & Animasi', items: clean(animeMovies), targetTab: 'movie', genreKey: 'Animation'},
     ]);
+
+    // Also render full infinite-scrolling "Semua Film" grid right below the rows!
+    const seen = new Set();
+    const combinedAll = [
+      ...INDONESIAN_HORROR,
+      ...INDONESIAN_MOVIES,
+      ...moviesPage1,
+      ...moviesPage2,
+    ].filter(m => {
+      if (!m?.id || seen.has(m.id)) return false;
+      seen.add(m.id);
+      return true;
+    });
+
+    state.gridItems = combinedAll;
+    state.skip = moviesPage1.length + moviesPage2.length;
+    state.hasMore = moviesPage2.length > 0;
+    els.sectionTitle.textContent = '🎬 Jelajahi Semua Film';
+    els.sectionCount.textContent = `${combinedAll.length} film ditampilkan`;
+    renderGrid(combinedAll, {keepRows: true});
+    els.loadMoreWrap.style.display = state.hasMore ? 'flex' : 'none';
     return;
   }
 
-  // Single grid view (search, specific genre, or Movies/Series tab) with Load More pagination
+  // Single grid view (search, specific genre, or Movies/Series tab) with Infinite Load More
   state.skip = 0;
   state.gridItems = [];
   els.rowsContainer.innerHTML = '';
@@ -609,21 +883,25 @@ async function loadCatalog() {
       items = [...localMatches, ...remote];
     } else {
       const catalogType = state.tab === 'series' ? 'series' : 'movie';
-      const label = catalogType === 'series' ? 'Serial TV Populer' : 'Film Populer';
+      const label = catalogType === 'series' ? 'Serial TV' : 'Film';
+      const genreLabel =
+        GENRES.find(g => g.key === state.genre)?.label || state.genre;
       els.sectionTitle.textContent =
-        state.genre === 'All' ? label : `${label} — ${state.genre}`;
+        state.genre === 'All' ? `Semua ${label} Populer` : `${label} — ${genreLabel}`;
 
-      const url =
-        state.genre === 'All'
-          ? `${CINEMETA_BASE}/catalog/${catalogType}/top.json`
-          : `${CINEMETA_BASE}/catalog/${catalogType}/top/genre=${encodeURIComponent(
-              state.genre,
-            )}.json`;
-
-      const data = await fetchJson(url);
-      items = (data.metas || []).filter(m => m.id && m.id.startsWith('tt'));
+      const [page1, page2] = await Promise.all([
+        fetchJson(buildCatalogUrl(catalogType, state.genre, 0)).catch(() => ({metas: []})),
+        fetchJson(buildCatalogUrl(catalogType, state.genre, 50)).catch(() => ({metas: []})),
+      ]);
+      const seen = new Set();
+      items = [...(page1.metas || []), ...(page2.metas || [])].filter(m => {
+        if (!m?.id || !m.id.startsWith('tt') || seen.has(m.id)) return false;
+        seen.add(m.id);
+        return true;
+      });
       state.skip = items.length;
-      if (items.length >= 20) {
+      state.hasMore = (page2.metas || []).length > 0;
+      if (state.hasMore) {
         els.loadMoreWrap.style.display = 'flex';
       }
     }
@@ -641,15 +919,14 @@ async function loadCatalog() {
 }
 
 async function loadMoreCatalog() {
-  if (state.query.trim() || state.tab === 'watchlist') return;
+  if (state.isLoadingMore || !state.hasMore || state.query.trim() || state.tab === 'watchlist') {
+    return;
+  }
   const catalogType = state.tab === 'series' ? 'series' : 'movie';
-  const url =
-    state.genre === 'All'
-      ? `${CINEMETA_BASE}/catalog/${catalogType}/top/skip=${state.skip}.json`
-      : `${CINEMETA_BASE}/catalog/${catalogType}/top/genre=${encodeURIComponent(
-          state.genre,
-        )}&skip=${state.skip}.json`;
+  const genreForFetch = state.tab === 'home' ? 'All' : state.genre;
+  const url = buildCatalogUrl(catalogType, genreForFetch, state.skip);
 
+  state.isLoadingMore = true;
   els.loadMoreBtn.textContent = 'Memuat film lainnya...';
   els.loadMoreBtn.disabled = true;
   try {
@@ -659,16 +936,19 @@ async function loadMoreCatalog() {
       m => m.id && m.id.startsWith('tt') && !seen.has(m.id),
     );
     if (more.length === 0) {
+      state.hasMore = false;
       els.loadMoreWrap.style.display = 'none';
     } else {
       state.gridItems = [...state.gridItems, ...more];
       state.skip += more.length;
       els.sectionCount.textContent = `${state.gridItems.length} judul dimuat`;
-      renderGrid(state.gridItems);
+      renderGrid(state.gridItems, {keepRows: state.tab === 'home' && state.genre === 'All'});
     }
   } catch {
+    state.hasMore = false;
     els.loadMoreWrap.style.display = 'none';
   } finally {
+    state.isLoadingMore = false;
     els.loadMoreBtn.textContent = 'Muat Lebih Banyak Film ↓';
     els.loadMoreBtn.disabled = false;
   }
@@ -678,61 +958,89 @@ function renderWatchlistView() {
   els.heroSection.style.display = 'none';
   els.genreBar.style.display = 'none';
   els.rowsContainer.innerHTML = '';
+  els.loadMoreWrap.style.display = 'none';
+  state.hasMore = false;
   els.watchlistToolbar.style.display = 'flex';
   els.sectionTitle.textContent = 'Watchlist Saya';
   els.sectionCount.textContent = `${state.watchlist.length} judul tersimpan`;
   renderGrid(state.watchlist);
 }
 
-function renderServerButtons() {
-  els.serverBar.innerHTML =
-    '<span class="server-label">Server:</span>' +
-    SERVERS.map(
+function setServerStatus(text, mode = 'ready') {
+  if (!els.serverStatusBadge) return;
+  els.serverStatusBadge.textContent = text;
+  els.serverStatusBadge.classList.remove('loading', 'slow');
+  if (mode === 'loading') els.serverStatusBadge.classList.add('loading');
+  if (mode === 'slow') els.serverStatusBadge.classList.add('slow');
+}
+
+function renderServerControls() {
+  // 1. Mobile/Tablet friendly dropdown select
+  if (els.serverSelect) {
+    els.serverSelect.innerHTML = SERVERS.map(
       (srv, idx) =>
-        `<button class="server-btn ${idx === state.activeServerIdx ? 'active' : ''}" data-srv="${idx}"><span class="server-dot"></span>${
+        `<option value="${idx}" ${idx === state.activeServerIdx ? 'selected' : ''}>${
           srv.name
-        }</button>`,
+        }</option>`,
     ).join('');
+    els.serverSelect.value = String(state.activeServerIdx);
+  }
+
+  // 2. Touch-friendly horizontal pills for all devices
+  els.serverBar.innerHTML = SERVERS.map((srv, idx) => {
+    const isActive = idx === state.activeServerIdx;
+    const isTried = state.triedServers.has(idx);
+    return `<button class="server-btn ${isActive ? 'active' : ''} ${
+      isTried ? 'tried' : ''
+    }" role="tab" aria-selected="${isActive}" data-srv="${idx}"><span class="server-dot"></span>${
+      srv.name
+    }</button>`;
+  }).join('');
 
   els.serverBar.querySelectorAll('.server-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      state.activeServerIdx = Number(btn.dataset.srv);
-      try {
-        localStorage.setItem(LAST_SERVER_KEY, String(state.activeServerIdx));
-      } catch {}
-      renderServerButtons();
-      loadActiveIframe();
+      selectServer(Number(btn.dataset.srv));
     });
   });
+
+  // Scroll active server button smoothly into view on mobile/tablet
+  const activeBtn = els.serverBar.querySelector('.server-btn.active');
+  if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+    activeBtn.scrollIntoView({behavior: 'smooth', block: 'nearest', inline: 'center'});
+  }
 }
 
-function switchToNextServer() {
-  state.activeServerIdx = (state.activeServerIdx + 1) % SERVERS.length;
+function selectServer(idx) {
+  const safeIdx = ((idx % SERVERS.length) + SERVERS.length) % SERVERS.length;
+  state.activeServerIdx = safeIdx;
+  state.triedServers.add(safeIdx);
   try {
-    localStorage.setItem(LAST_SERVER_KEY, String(state.activeServerIdx));
+    localStorage.setItem(LAST_SERVER_KEY, String(safeIdx));
   } catch {}
-  renderServerButtons();
+  renderServerControls();
   loadActiveIframe();
 }
 
-function applyAntiPopupAttribute() {
+function switchToNextServer() {
+  selectServer(state.activeServerIdx + 1);
+}
+
+function updateAntiPopupButton() {
   if (state.antiPopup) {
-    els.playerIframe.setAttribute(
-      'sandbox',
-      'allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media',
-    );
     els.antiPopupBtn.classList.add('active');
     els.antiPopupBtn.textContent = '🛡 Anti-Popup: ON';
   } else {
-    els.playerIframe.removeAttribute('sandbox');
     els.antiPopupBtn.classList.remove('active');
     els.antiPopupBtn.textContent = '🛡 Anti-Popup: OFF';
   }
 }
 
+// Recreates the <iframe> DOM node cleanly on every switch so iOS Safari, Android Chrome,
+// Tablets, and Desktop never suffer from stale sandbox attributes or about:blank race bugs.
 function loadActiveIframe() {
   const item = state.activeItem;
   if (!item) return;
+
   const server = SERVERS[state.activeServerIdx] || SERVERS[0];
   const embedUrl = server.buildUrl(
     item.type || 'movie',
@@ -742,26 +1050,96 @@ function loadActiveIframe() {
   );
 
   els.openDirectBtn.href = embedUrl;
-  applyAntiPopupAttribute();
+  if (els.slowOpenDirectBtn) els.slowOpenDirectBtn.href = embedUrl;
+  updateAntiPopupButton();
 
   clearTimeout(state.iframeTimeout);
+  const currentToken = ++state.loadToken;
+
+  els.iframeSlowBar.style.display = 'none';
   els.iframeLoader.style.display = 'flex';
   els.iframeLoaderText.textContent = `Menghubungkan ke ${server.name}...`;
+  setServerStatus('Memuat...', 'loading');
 
-  els.playerIframe.onload = () => {
+  // Cleanly destroy old iframe (stops background audio on iOS & resets sandbox)
+  els.iframeMount.innerHTML = '';
+
+  const iframe = document.createElement('iframe');
+  iframe.id = 'playerIframe';
+  iframe.title = `${item.name || 'Cinova'} — ${server.shortName}`;
+  iframe.setAttribute('allowfullscreen', '');
+  iframe.setAttribute('webkitallowfullscreen', '');
+  iframe.setAttribute('mozallowfullscreen', '');
+  iframe.setAttribute('playsinline', '');
+  iframe.setAttribute(
+    'allow',
+    'autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write',
+  );
+  iframe.referrerPolicy = 'origin';
+
+  if (state.antiPopup) {
+    iframe.setAttribute(
+      'sandbox',
+      'allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media',
+    );
+  }
+
+  iframe.addEventListener('load', () => {
+    if (currentToken !== state.loadToken) return;
     clearTimeout(state.iframeTimeout);
     els.iframeLoader.style.display = 'none';
-  };
-
-  state.iframeTimeout = setTimeout(() => {
-    els.iframeLoaderText.textContent =
-      'Server agak lambat — klik "Ganti Server" atau "Buka Tab Baru".';
-  }, 5500);
-
-  els.playerIframe.src = 'about:blank';
-  requestAnimationFrame(() => {
-    els.playerIframe.src = embedUrl;
+    setServerStatus(`Aktif · ${server.shortName}`, 'ready');
   });
+
+  iframe.addEventListener('error', () => {
+    if (currentToken !== state.loadToken) return;
+    clearTimeout(state.iframeTimeout);
+    els.iframeLoader.style.display = 'none';
+    els.iframeSlowBar.style.display = 'flex';
+    setServerStatus('Gagal · Coba Server Lain', 'slow');
+  });
+
+  // If server is slow after 7s, hide blocking spinner and show non-blocking switch bar
+  state.iframeTimeout = setTimeout(() => {
+    if (currentToken !== state.loadToken) return;
+    els.iframeLoader.style.display = 'none';
+    els.iframeSlowBar.style.display = 'flex';
+    setServerStatus('Lambat · Coba Server Lain', 'slow');
+  }, 7000);
+
+  iframe.src = embedUrl;
+  els.iframeMount.appendChild(iframe);
+}
+
+function togglePlayerFullscreen() {
+  const shell = els.iframeShell;
+  if (!shell) return;
+  const fsEl =
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement;
+
+  if (fsEl) {
+    (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+    return;
+  }
+
+  const req =
+    shell.requestFullscreen ||
+    shell.webkitRequestFullscreen ||
+    shell.mozRequestFullScreen ||
+    shell.msRequestFullscreen;
+
+  if (req) {
+    Promise.resolve(req.call(shell)).catch(() => {
+      // Fallback for iOS Safari which only allows direct tab / native video fullscreen
+      if (els.openDirectBtn?.href) {
+        window.open(els.openDirectBtn.href, '_blank', 'noopener,noreferrer');
+      }
+    });
+  } else if (els.openDirectBtn?.href) {
+    window.open(els.openDirectBtn.href, '_blank', 'noopener,noreferrer');
+  }
 }
 
 function updateWatchlistButtons() {
@@ -802,6 +1180,7 @@ async function openPlayer(item, initialSeason = 1, initialEpisode = 1) {
   state.activeSeason = initialSeason;
   state.activeEpisode = initialEpisode;
   state.episodesBySeason = {};
+  state.triedServers = new Set([state.activeServerIdx]);
 
   els.modalTitle.textContent = item.name || item.id;
   els.modalSubtitle.textContent = [
@@ -814,11 +1193,12 @@ async function openPlayer(item, initialSeason = 1, initialEpisode = 1) {
   els.modalSynopsis.textContent = item.description || 'Memuat sinopsis...';
   els.episodesSection.style.display = 'none';
 
-  renderServerButtons();
+  renderServerControls();
   updateWatchlistButtons();
   loadActiveIframe();
 
   els.playerModal.classList.add('open');
+  els.playerModal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
 
   try {
@@ -865,9 +1245,11 @@ async function openPlayer(item, initialSeason = 1, initialEpisode = 1) {
 
 function closePlayer() {
   clearTimeout(state.iframeTimeout);
+  state.loadToken++;
   els.playerModal.classList.remove('open');
-  els.playerIframe.src = 'about:blank';
+  els.iframeMount.innerHTML = '';
   els.iframeLoader.style.display = 'none';
+  els.iframeSlowBar.style.display = 'none';
   document.body.style.overflow = '';
 }
 
@@ -899,9 +1281,7 @@ function exportWatchlistJson() {
 // Event bindings
 document.querySelectorAll('.nav-tab').forEach(tabBtn => {
   tabBtn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-    tabBtn.classList.add('active');
-    state.tab = tabBtn.dataset.tab;
+    setActiveNavTab(tabBtn.dataset.tab);
     state.genre = 'All';
     state.query = '';
     els.searchInput.value = '';
@@ -919,14 +1299,11 @@ els.searchInput.addEventListener('input', e => {
   searchTimer = setTimeout(() => {
     state.query = val;
     if (state.tab === 'watchlist') {
-      state.tab = 'home';
-      document.querySelectorAll('.nav-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === 'home');
-      });
+      setActiveNavTab('home');
     }
     renderGenres();
     loadCatalog();
-  }, 350);
+  }, 320);
 });
 
 els.searchClear.addEventListener('click', () => {
@@ -941,18 +1318,53 @@ els.modalClose.addEventListener('click', closePlayer);
 els.playerModal.addEventListener('click', e => {
   if (e.target === els.playerModal) closePlayer();
 });
+
+// Desktop keyboard shortcuts inside player modal (1-8, N, R, F, Escape)
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && els.playerModal.classList.contains('open')) {
+  if (!els.playerModal.classList.contains('open')) return;
+  const tag = (e.target?.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+  if (e.key === 'Escape') {
     closePlayer();
+  } else if (e.key >= '1' && e.key <= String(SERVERS.length)) {
+    selectServer(Number(e.key) - 1);
+  } else if (e.key === 'n' || e.key === 'N') {
+    switchToNextServer();
+  } else if (e.key === 'r' || e.key === 'R') {
+    loadActiveIframe();
+  } else if (e.key === 'f' || e.key === 'F') {
+    togglePlayerFullscreen();
   }
 });
 
+if (els.serverSelect) {
+  els.serverSelect.addEventListener('change', e => {
+    selectServer(Number(e.target.value));
+  });
+}
+
 els.nextServerBtn.addEventListener('click', switchToNextServer);
 els.reloadServerBtn.addEventListener('click', loadActiveIframe);
+if (els.fullscreenBtn) {
+  els.fullscreenBtn.addEventListener('click', togglePlayerFullscreen);
+}
+if (els.slowNextServerBtn) {
+  els.slowNextServerBtn.addEventListener('click', switchToNextServer);
+}
+if (els.slowDismissBtn) {
+  els.slowDismissBtn.addEventListener('click', () => {
+    els.iframeSlowBar.style.display = 'none';
+  });
+}
 els.antiPopupBtn.addEventListener('click', () => {
   state.antiPopup = !state.antiPopup;
+  try {
+    localStorage.setItem(ANTIPOPUP_KEY, state.antiPopup ? '1' : '0');
+  } catch {}
   loadActiveIframe();
 });
+
 els.loadMoreBtn.addEventListener('click', loadMoreCatalog);
 els.modalWatchlistBtn.addEventListener('click', () => {
   if (state.activeItem) toggleWatchlist(state.activeItem);
@@ -1001,7 +1413,20 @@ els.importJsonInput.addEventListener('change', async e => {
   e.target.value = '';
 });
 
-// Boot + handle deep-link (?imdb=tt...&type=movie|series&s=1&e=1 or ?genre=Horor+Indonesia)
+// Automatic infinite scroll when user reaches bottom of the movie grid
+if ('IntersectionObserver' in window && els.infiniteSentinel) {
+  const io = new IntersectionObserver(
+    entries => {
+      if (entries.some(e => e.isIntersecting) && state.hasMore && !state.isLoadingMore) {
+        loadMoreCatalog();
+      }
+    },
+    {rootMargin: '420px 0px'},
+  );
+  io.observe(els.infiniteSentinel);
+}
+
+// Boot + handle deep-link (?imdb=tt...&type=movie|series&s=1&e=1 or ?title=...&autoplay=1 or ?genre=...)
 renderGenres();
 const initParams = new URLSearchParams(window.location.search);
 const genreParam = initParams.get('genre');
@@ -1009,20 +1434,30 @@ if (genreParam && GENRES.some(g => g.key === genreParam)) {
   state.genre = genreParam;
   renderGenres();
 }
-loadCatalog().then(() => {
-  const imdb = initParams.get('imdb');
-  const titleParam = initParams.get('title');
-  if (imdb && imdb.startsWith('tt')) {
-    const type = initParams.get('type') === 'series' ? 'series' : 'movie';
-    const s = Number(initParams.get('s') || 1);
-    const e = Number(initParams.get('e') || 1);
-    const known = [...INDONESIAN_HORROR, ...INDONESIAN_MOVIES].find(x => x.id === imdb);
-    openPlayer(known || {id: imdb, type, name: titleParam || imdb}, s, e);
-  } else if (titleParam) {
-    els.searchInput.value = titleParam;
-    els.searchClear.classList.add('visible');
-    state.query = titleParam;
-    renderGenres();
-    loadCatalog();
-  }
-});
+
+const initialTitleParam = initParams.get('title');
+const initialImdbParam = initParams.get('imdb');
+
+if (initialTitleParam && !initialImdbParam) {
+  els.searchInput.value = initialTitleParam;
+  els.searchClear.classList.add('visible');
+  state.query = initialTitleParam;
+  renderGenres();
+  loadCatalog().then(() => {
+    if (initParams.get('autoplay') === '1' && state.gridItems.length > 0) {
+      openPlayer(state.gridItems[0]);
+    }
+  });
+} else {
+  loadCatalog().then(() => {
+    if (initialImdbParam && initialImdbParam.startsWith('tt')) {
+      const type = initParams.get('type') === 'series' ? 'series' : 'movie';
+      const s = Number(initParams.get('s') || 1);
+      const e = Number(initParams.get('e') || 1);
+      const known = [...INDONESIAN_HORROR, ...INDONESIAN_MOVIES].find(
+        x => x.id === initialImdbParam,
+      );
+      openPlayer(known || {id: initialImdbParam, type, name: initialTitleParam || initialImdbParam}, s, e);
+    }
+  });
+}

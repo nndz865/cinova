@@ -349,6 +349,7 @@ const Player = ({route}: Props): React.JSX.Element => {
     setExternalSubs,
     isLoading: streamLoading,
     error: streamError,
+    refetch: refetchStreams,
     switchToNextStream,
   } = useStream({
     activeEpisode,
@@ -1527,7 +1528,7 @@ const Player = ({route}: Props): React.JSX.Element => {
   if ((streamError || playbackFailed) && !isCasting && selectedStream?.type !== 'local') {
     const webFallbackUrl = `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
       route.params?.primaryTitle || '',
-    )}`;
+    )}&autoplay=1`;
 
     return (
       <SafeAreaView className="bg-black flex-1 justify-center items-center px-6">
@@ -1546,7 +1547,7 @@ const Player = ({route}: Props): React.JSX.Element => {
         </AppText>
         {streamData.length > 0 && (
           <View className="flex-row flex-wrap items-center justify-center gap-2 mb-5 max-w-xl">
-            {streamData.slice(0, 6).map((item, idx) => {
+            {streamData.slice(0, 8).map((item, idx) => {
               const isCurrent = item.link === selectedStream?.link;
               return (
                 <TouchableOpacity
@@ -1557,6 +1558,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                       : 'bg-neutral-900 border-neutral-700'
                   }`}
                   onPress={() => {
+                    setPlaybackFailed(false);
                     setSelectedStream(item);
                     setToast(`Switching to ${item.server || `Server ${idx + 1}`}`, 2000);
                   }}>
@@ -1573,7 +1575,8 @@ const Player = ({route}: Props): React.JSX.Element => {
             <TouchableOpacity
               className="bg-neutral-800 px-5 py-2.5 rounded-full"
               onPress={() => {
-                const switched = switchToNextStream();
+                setPlaybackFailed(false);
+                const switched = switchToNextStream(true);
                 if (!switched) {
                   setToast('No other servers available', 2000);
                 }
@@ -1583,6 +1586,16 @@ const Player = ({route}: Props): React.JSX.Element => {
               </AppText>
             </TouchableOpacity>
           )}
+          <TouchableOpacity
+            className="bg-neutral-800 px-5 py-2.5 rounded-full"
+            onPress={() => {
+              setPlaybackFailed(false);
+              refetchStreams();
+            }}>
+            <AppText className="text-white font-semibold">
+              Retry
+            </AppText>
+          </TouchableOpacity>
           <TouchableOpacity
             className="bg-red-600 px-5 py-2.5 rounded-full"
             onPress={() => Linking.openURL(webFallbackUrl)}>
@@ -2107,7 +2120,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                       />
                     ))}
                   <PlayerMenuRow
-                    title="Cinova Web (6 Fast Servers)"
+                    title="Cinova Web (8 Fast Servers)"
                     detail="Browser"
                     selected={false}
                     accentColor={primary}
@@ -2117,7 +2130,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                       Linking.openURL(
                         `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
                           route.params?.primaryTitle || '',
-                        )}`,
+                        )}&autoplay=1`,
                       );
                     }}
                   />

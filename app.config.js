@@ -121,7 +121,7 @@ module.exports = () => {
       autolinking: {exclude: ['expo-splash-screen']},
       plugins,
       slug: 'cinova',
-      version: '1.1.5',
+      version: '1.1.6',
       userInterfaceStyle: 'dark',
       experiments: {
         reactCompiler: true,
@@ -132,7 +132,7 @@ module.exports = () => {
           : {}),
         minSdkVersion: 28,
         package: PACKAGE_NAME,
-        versionCode: 198,
+        versionCode: 199,
         permissions: [
           'FOREGROUND_SERVICE',
           'FOREGROUND_SERVICE_DATA_SYNC',
