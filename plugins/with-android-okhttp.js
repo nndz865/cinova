@@ -23,12 +23,13 @@ dependencies {
     implementation "com.squareup.okhttp3:okhttp-urlconnection:4.12.0"
 }
 
-// Force resolution in case React Native or other libs pull old versions
+// Force resolution in case React Native or other libs pull incompatible versions
 configurations.all {
     resolutionStrategy {
         force "com.squareup.okhttp3:okhttp:4.12.0"
         force "com.squareup.okhttp3:logging-interceptor:4.12.0"
         force "com.squareup.okhttp3:okhttp-urlconnection:4.12.0"
+        force "androidx.mediarouter:mediarouter:1.7.0"
     }
 }
 `;
