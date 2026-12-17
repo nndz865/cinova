@@ -511,6 +511,7 @@ const Player = ({route}: Props): React.JSX.Element => {
 
   useEffect(() => {
     setPlaybackFailed(false);
+    videoLoadedRef.current = false;
   }, [selectedStream?.link]);
 
   useEffect(() => {
@@ -662,6 +663,43 @@ const Player = ({route}: Props): React.JSX.Element => {
   );
   const isCasting = Boolean(remoteMediaClient);
   const [isResolvingStream, setIsResolvingStream] = useState(false);
+
+  // Playback load watchdog: if a remote stream hangs silently without firing
+  // onLoad or onError within 14s, automatically try the next server or show fallback.
+  useEffect(() => {
+    if (
+      !processedStreamUrl ||
+      isCasting ||
+      selectedStream?.type === 'local' ||
+      selectedStream?.type === 'torrent' ||
+      playbackFailed ||
+      streamLoading ||
+      isResolvingStream
+    ) {
+      return;
+    }
+
+    const watchdog = setTimeout(() => {
+      if (!videoLoadedRef.current) {
+        console.warn('Stream load timed out after 14s, switching server...');
+        if (!switchToNextStream(false)) {
+          setToast('Server terlalu lambat, pilih server lain atau Cinova Web', 3000);
+          setPlaybackFailed(true);
+        }
+      }
+    }, 14000);
+
+    return () => clearTimeout(watchdog);
+  }, [
+    processedStreamUrl,
+    isCasting,
+    selectedStream?.type,
+    playbackFailed,
+    streamLoading,
+    isResolvingStream,
+    switchToNextStream,
+    setToast,
+  ]);
   const progressIntervalRef = useRef<any>(null);
   const [torrentState, setTorrentState] = useState<string>('');
   const [torrentDownloaded, setTorrentDownloaded] = useState<number>(0);
@@ -1354,10 +1392,10 @@ const Player = ({route}: Props): React.JSX.Element => {
           // High-bitrate 4K streams can otherwise fill Android's complete
           // Java heap: react-native-video defaults the allocator limit to
           // 100%, then the codec has no room left for output buffers.
-          minBufferMs: 5000,
-          maxBufferMs: 20000,
-          bufferForPlaybackMs: 800,
-          bufferForPlaybackAfterRebufferMs: 1500,
+          minBufferMs: 4000,
+          maxBufferMs: 25000,
+          bufferForPlaybackMs: 600,
+          bufferForPlaybackAfterRebufferMs: 1200,
           backBufferDurationMs: 0,
           maxHeapAllocationPercent: 0.18,
           minBufferMemoryReservePercent: 0.2,
@@ -1487,13 +1525,13 @@ const Player = ({route}: Props): React.JSX.Element => {
               <View className="mb-2">
                 <AnimatedHourglass sandColor={hourglassSandColor} />
               </View>
-              <AppText className="text-white text-lg mt-4">Loading stream...</AppText>
-              <View className="flex-row items-center gap-3 mt-6">
+              <AppText className="text-white text-lg mt-4">Memuat film...</AppText>
+              <View className="flex-row flex-wrap items-center justify-center gap-3 mt-6">
                 {streamData.length > 1 && (
                   <TouchableOpacity
                     className="bg-neutral-800 px-4 py-2 rounded-full"
                     onPress={() => {
-                      const switched = switchToNextStream();
+                      const switched = switchToNextStream(true);
                       if (switched) {
                         setToast('Switching to next server...', 2000);
                       }
@@ -1509,11 +1547,18 @@ const Player = ({route}: Props): React.JSX.Element => {
                     Linking.openURL(
                       `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
                         route.params?.primaryTitle || '',
-                      )}`,
+                      )}&autoplay=1`,
                     )
                   }>
                   <AppText className="text-white text-sm font-medium">
                     Watch on Web
+                  </AppText>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  className="bg-neutral-900 border border-neutral-700 px-4 py-2 rounded-full"
+                  onPress={() => navigation.goBack()}>
+                  <AppText className="text-neutral-200 text-sm font-medium">
+                    Go Back
                   </AppText>
                 </TouchableOpacity>
               </View>

@@ -5,7 +5,7 @@ const WATCHLIST_KEY = 'cinova_web_watchlist_v1';
 const LAST_SERVER_KEY = 'cinova_web_last_server_idx_v2';
 const ANTIPOPUP_KEY = 'cinova_web_antipopup_v1';
 
-// 8 verified HTTP 200 OK fast servers reachable from Indonesia (no dead domains)
+// 8 verified HTTP 200 OK fast servers reachable from Indonesia (zero XFO-blocked domains)
 const SERVERS = [
   {
     id: 'vidfast',
@@ -26,13 +26,13 @@ const SERVERS = [
         : `https://www.nontongo.win/embed/movie/${id}`,
   },
   {
-    id: 'vidsrc_net',
-    name: 'Server 3 · VidSrc Net ⚡',
-    shortName: 'VidSrc Net',
+    id: 'vidnest',
+    name: 'Server 3 · VidNest ⚡',
+    shortName: 'VidNest',
     buildUrl: (type, id, s, e) =>
       type === 'series'
-        ? `https://vidsrc.net/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.net/embed/movie/${id}`,
+        ? `https://vidnest.fun/tv/${id}/${s}/${e}`
+        : `https://vidnest.fun/movie/${id}`,
   },
   {
     id: 'vidsrc_to',
@@ -44,17 +44,8 @@ const SERVERS = [
         : `https://vidsrc.to/embed/movie/${id}`,
   },
   {
-    id: 'vidnest',
-    name: 'Server 5 · VidNest ⚡',
-    shortName: 'VidNest',
-    buildUrl: (type, id, s, e) =>
-      type === 'series'
-        ? `https://vidnest.fun/tv/${id}/${s}/${e}`
-        : `https://vidnest.fun/movie/${id}`,
-  },
-  {
     id: 'vidsrc_su',
-    name: 'Server 6 · VidSrc SU',
+    name: 'Server 5 · VidSrc SU',
     shortName: 'VidSrc SU',
     buildUrl: (type, id, s, e) =>
       type === 'series'
@@ -63,7 +54,7 @@ const SERVERS = [
   },
   {
     id: 'vidrock',
-    name: 'Server 7 · VidRock HD',
+    name: 'Server 6 · VidRock HD',
     shortName: 'VidRock HD',
     buildUrl: (type, id, s, e) =>
       type === 'series'
@@ -71,13 +62,22 @@ const SERVERS = [
         : `https://vidrock.net/movie/${id}`,
   },
   {
-    id: 'multiembed',
-    name: 'Server 8 · SuperEmbed',
-    shortName: 'SuperEmbed',
+    id: 'embed_su',
+    name: 'Server 7 · Embed SU ⚡',
+    shortName: 'Embed SU',
     buildUrl: (type, id, s, e) =>
       type === 'series'
-        ? `https://multiembed.mov/?video_id=${id}&s=${s}&e=${e}`
-        : `https://multiembed.mov/?video_id=${id}`,
+        ? `https://embed.su/embed/tv/${id}/${s}/${e}`
+        : `https://embed.su/embed/movie/${id}`,
+  },
+  {
+    id: 'vidsrc_net',
+    name: 'Server 8 · VidSrc Net',
+    shortName: 'VidSrc Net',
+    buildUrl: (type, id, s, e) =>
+      type === 'series'
+        ? `https://vidsrc.net/embed/tv/${id}/${s}/${e}`
+        : `https://vidsrc.net/embed/movie/${id}`,
   },
 ];
 
@@ -448,6 +448,7 @@ const state = {
   activeEpisode: 1,
   episodesBySeason: {},
   watchlist: loadWatchlist(),
+  iframeRevealTimer: null,
   iframeTimeout: null,
   loadToken: 0,
 };
@@ -518,6 +519,7 @@ const els = {
   serverStatusBadge: document.getElementById('serverStatusBadge'),
   serverBar: document.getElementById('serverBar'),
   iframeShell: document.getElementById('iframeShell'),
+  iframeProgress: document.getElementById('iframeProgress'),
   iframeMount: document.getElementById('iframeMount'),
   iframeLoader: document.getElementById('iframeLoader'),
   iframeLoaderText: document.getElementById('iframeLoaderText'),
@@ -553,10 +555,23 @@ function getFallbackPoster(title) {
   )}`;
 }
 
-async function fetchJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+const jsonCache = new Map();
+
+async function fetchJson(url, timeoutMs = 8000) {
+  if (jsonCache.has(url)) {
+    return jsonCache.get(url);
+  }
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, controller ? {signal: controller.signal} : undefined);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    jsonCache.set(url, data);
+    return data;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 function renderGenres() {
@@ -786,12 +801,17 @@ async function loadCatalog() {
   // Full multi-row Homepage + Infinite All-Movies Grid underneath!
   if (!q && state.tab === 'home' && state.genre === 'All') {
     renderHero(INDONESIAN_HORROR[0]);
-    els.rowsContainer.innerHTML = '';
     els.mediaGrid.innerHTML = '';
     els.sectionHead.style.display = 'none';
     els.loadMoreWrap.style.display = 'none';
+
+    // Instant 0ms render of local Indonesian rows so user can click & watch immediately
+    renderMultiRows([
+      {title: '🇮🇩 Horor Indonesia Pilihan', items: INDONESIAN_HORROR, genreKey: 'Horor Indonesia'},
+      {title: '🇮🇩 Film Indonesia Populer', items: INDONESIAN_MOVIES, genreKey: 'Film Indonesia'},
+    ]);
     els.statusBox.style.display = 'block';
-    els.statusBox.innerHTML = '<div class="spinner"></div><p>Memuat semua kategori film Cinova...</p>';
+    els.statusBox.innerHTML = '<div class="spinner"></div><p>Memuat kategori film dunia...</p>';
 
     const [
       topMovies,
@@ -1053,10 +1073,12 @@ function loadActiveIframe() {
   if (els.slowOpenDirectBtn) els.slowOpenDirectBtn.href = embedUrl;
   updateAntiPopupButton();
 
+  clearTimeout(state.iframeRevealTimer);
   clearTimeout(state.iframeTimeout);
   const currentToken = ++state.loadToken;
 
   els.iframeSlowBar.style.display = 'none';
+  if (els.iframeProgress) els.iframeProgress.style.display = 'block';
   els.iframeLoader.style.display = 'flex';
   els.iframeLoaderText.textContent = `Menghubungkan ke ${server.name}...`;
   setServerStatus('Memuat...', 'loading');
@@ -1066,6 +1088,7 @@ function loadActiveIframe() {
 
   const iframe = document.createElement('iframe');
   iframe.id = 'playerIframe';
+  iframe.loading = 'eager';
   iframe.title = `${item.name || 'Cinova'} — ${server.shortName}`;
   iframe.setAttribute('allowfullscreen', '');
   iframe.setAttribute('webkitallowfullscreen', '');
@@ -1084,28 +1107,44 @@ function loadActiveIframe() {
     );
   }
 
+  let didLoad = false;
+
   iframe.addEventListener('load', () => {
     if (currentToken !== state.loadToken) return;
+    didLoad = true;
+    clearTimeout(state.iframeRevealTimer);
     clearTimeout(state.iframeTimeout);
     els.iframeLoader.style.display = 'none';
+    if (els.iframeProgress) els.iframeProgress.style.display = 'none';
+    els.iframeSlowBar.style.display = 'none';
     setServerStatus(`Aktif · ${server.shortName}`, 'ready');
   });
 
   iframe.addEventListener('error', () => {
     if (currentToken !== state.loadToken) return;
+    clearTimeout(state.iframeRevealTimer);
     clearTimeout(state.iframeTimeout);
     els.iframeLoader.style.display = 'none';
+    if (els.iframeProgress) els.iframeProgress.style.display = 'none';
     els.iframeSlowBar.style.display = 'flex';
     setServerStatus('Gagal · Coba Server Lain', 'slow');
   });
 
-  // If server is slow after 7s, hide blocking spinner and show non-blocking switch bar
-  state.iframeTimeout = setTimeout(() => {
-    if (currentToken !== state.loadToken) return;
+  // Never block the video frame for more than 1.6s — embed players paint fast
+  // even while background scripts finish loading.
+  state.iframeRevealTimer = setTimeout(() => {
+    if (currentToken !== state.loadToken || didLoad) return;
     els.iframeLoader.style.display = 'none';
+    setServerStatus(`Siap · ${server.shortName}`, 'ready');
+  }, 1600);
+
+  // If server still hasn't finished loading after 8s, show non-blocking switch bar
+  state.iframeTimeout = setTimeout(() => {
+    if (currentToken !== state.loadToken || didLoad) return;
+    if (els.iframeProgress) els.iframeProgress.style.display = 'none';
     els.iframeSlowBar.style.display = 'flex';
     setServerStatus('Lambat · Coba Server Lain', 'slow');
-  }, 7000);
+  }, 8000);
 
   iframe.src = embedUrl;
   els.iframeMount.appendChild(iframe);
@@ -1244,11 +1283,13 @@ async function openPlayer(item, initialSeason = 1, initialEpisode = 1) {
 }
 
 function closePlayer() {
+  clearTimeout(state.iframeRevealTimer);
   clearTimeout(state.iframeTimeout);
   state.loadToken++;
   els.playerModal.classList.remove('open');
   els.iframeMount.innerHTML = '';
   els.iframeLoader.style.display = 'none';
+  if (els.iframeProgress) els.iframeProgress.style.display = 'none';
   els.iframeSlowBar.style.display = 'none';
   document.body.style.overflow = '';
 }

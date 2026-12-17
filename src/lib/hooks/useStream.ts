@@ -51,7 +51,7 @@ export const useStream = ({
     refetch,
   } = useQuery<Stream[], Error>({
     queryKey: ['stream', activeEpisode?.link, routeParams?.type, provider],
-    queryFn: async () => {
+    queryFn: async ({signal: querySignal}) => {
       if (!activeEpisode?.link) {
         return [];
       }
@@ -79,14 +79,24 @@ export const useStream = ({
         }
       }
 
-      // Fetch streams from provider
+      // Fetch streams from provider with 12s timeout so loading never hangs forever
       const controller = new AbortController();
-      const data = await providerManager.getStream({
-        link: activeEpisode.link,
-        type: routeParams?.type,
-        signal: controller.signal,
-        providerValue: routeParams?.providerValue || provider,
-      });
+      const onQueryAbort = () => controller.abort();
+      querySignal?.addEventListener('abort', onQueryAbort);
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+      let data: Stream[] = [];
+      try {
+        data = await providerManager.getStream({
+          link: activeEpisode.link,
+          type: routeParams?.type,
+          signal: controller.signal,
+          providerValue: routeParams?.providerValue || provider,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+        querySignal?.removeEventListener('abort', onQueryAbort);
+      }
 
       // Filter out excluded qualities
       const excludedQualities = settingsStorage.getExcludedQualities() || [];
@@ -107,12 +117,12 @@ export const useStream = ({
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 30 * 60 * 1000, // 30 minutes
     retry: (failureCount, _error) => {
-      if (failureCount >= 2) {
+      if (failureCount >= 1) {
         return false;
       }
       return true;
     },
-    retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 10000),
+    retryDelay: () => 800,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
   });
