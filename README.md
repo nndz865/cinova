@@ -36,8 +36,9 @@
 | ------------------------------------------------------------------ | --------------------------- |
 | [Official Website](https://cinova.loc.cc)                       | Official Cinova Website     |
 | [Download APK](https://github.com/nndz865/cinova/releases/latest) | Get the latest version      |
-| [Telegram](https://t.me/riz_BuyX)                                  | Join the official community |
-| [Instagram](https://www.instagram.com/official.cinova)             | Follow the official Instagram |
+| [Telegram](https://t.me/miraehld)                                  | Join the official community |
+| [Instagram](https://www.instagram.com/nanda_yyy)                   | Follow the official Instagram |
+| [Saweria](https://saweria.co/MiraeZone)                            | Support Cinova development |
 
 ---
 

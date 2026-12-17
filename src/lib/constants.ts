@@ -55,10 +55,10 @@ export const themes: {name: string; color: string}[] = [
 
 export const socialLinks = {
   website: 'https://cinova.loc.cc',
-  telegram: 'https://t.me/riz_BuyX',
-  instagram: 'https://www.instagram.com/official.cinova',
-  donation: 'https://saweria.co/cinova',
+  telegram: 'https://t.me/miraehld',
+  instagram: 'https://www.instagram.com/nanda_yyy',
+  donation: 'https://saweria.co/MiraeZone',
   github: 'https://github.com/nndz865/cinova',
-  discord: 'https://t.me/riz_BuyX',
-  sponsor: 'https://saweria.co/cinova',
+  discord: 'https://t.me/miraehld',
+  sponsor: 'https://saweria.co/MiraeZone',
 };
