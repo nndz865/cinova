@@ -1479,6 +1479,35 @@ const Player = ({route}: Props): React.JSX.Element => {
                 <AnimatedHourglass sandColor={hourglassSandColor} />
               </View>
               <AppText className="text-white text-lg mt-4">Loading stream...</AppText>
+              <View className="flex-row items-center gap-3 mt-6">
+                {streamData.length > 1 && (
+                  <TouchableOpacity
+                    className="bg-neutral-800 px-4 py-2 rounded-full"
+                    onPress={() => {
+                      const switched = switchToNextStream();
+                      if (switched) {
+                        setToast('Switching to next server...', 2000);
+                      }
+                    }}>
+                    <AppText className="text-white text-sm font-medium">
+                      Switch Server
+                    </AppText>
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity
+                  className="bg-red-600/90 px-4 py-2 rounded-full"
+                  onPress={() =>
+                    Linking.openURL(
+                      `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
+                        route.params?.primaryTitle || '',
+                      )}`,
+                    )
+                  }>
+                  <AppText className="text-white text-sm font-medium">
+                    Watch on Web
+                  </AppText>
+                </TouchableOpacity>
+              </View>
             </Animated.View>
           </View>
         </TouchableNativeFeedback>
@@ -1486,7 +1515,7 @@ const Player = ({route}: Props): React.JSX.Element => {
     );
   }
 
-  // Show error state with instant recovery options (Switch Server / Cinova Web Player / Go Back)
+  // Show error state with working inline Server Switcher + Cinova Web Player fallback
   if (streamError && !isCasting && selectedStream?.type !== 'local') {
     const webFallbackUrl = `https://cinova.loc.cc/watch.html?title=${encodeURIComponent(
       route.params?.primaryTitle || '',
@@ -1504,20 +1533,48 @@ const Player = ({route}: Props): React.JSX.Element => {
         <AppText className="text-white text-lg font-semibold text-center mt-3">
           Stream unavailable on this server
         </AppText>
-        <AppText className="text-neutral-400 text-sm text-center mt-1 mb-6 max-w-md">
-          Try switching to another server or watch instantly in Cinova Web Player.
+        <AppText className="text-neutral-400 text-sm text-center mt-1 mb-5 max-w-md">
+          Pilih server lain di bawah ini atau tonton langsung di Cinova Web Player.
         </AppText>
+        {streamData.length > 0 && (
+          <View className="flex-row flex-wrap items-center justify-center gap-2 mb-5 max-w-xl">
+            {streamData.slice(0, 6).map((item, idx) => {
+              const isCurrent = item.link === selectedStream?.link;
+              return (
+                <TouchableOpacity
+                  key={`${item.server}-${idx}`}
+                  className={`px-3.5 py-1.5 rounded-full border ${
+                    isCurrent
+                      ? 'bg-neutral-800 border-red-500'
+                      : 'bg-neutral-900 border-neutral-700'
+                  }`}
+                  onPress={() => {
+                    setSelectedStream(item);
+                    setToast(`Switching to ${item.server || `Server ${idx + 1}`}`, 2000);
+                  }}>
+                  <AppText className="text-white text-xs font-medium">
+                    {item.server || `Server ${idx + 1}`}
+                  </AppText>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
         <View className="flex-row flex-wrap items-center justify-center gap-3">
-          <TouchableOpacity
-            className="bg-neutral-800 px-5 py-2.5 rounded-full"
-            onPress={() => {
-              setActiveTab('server');
-              setShowSettings(true);
-            }}>
-            <AppText className="text-white font-semibold">
-              Switch Server
-            </AppText>
-          </TouchableOpacity>
+          {streamData.length > 1 && (
+            <TouchableOpacity
+              className="bg-neutral-800 px-5 py-2.5 rounded-full"
+              onPress={() => {
+                const switched = switchToNextStream();
+                if (!switched) {
+                  setToast('No other servers available', 2000);
+                }
+              }}>
+              <AppText className="text-white font-semibold">
+                Next Server
+              </AppText>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             className="bg-red-600 px-5 py-2.5 rounded-full"
             onPress={() => Linking.openURL(webFallbackUrl)}>

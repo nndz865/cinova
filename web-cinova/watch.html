@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cinova Web — Nonton Film & Serial Gratis Tanpa Iklan</title>
-  <meta name="description" content="Tonton film dan serial TV terbaru langsung dari browser Anda di Cinova Web dengan multi-server streaming cepat.">
+  <title>Cinova Web — Nonton Film, Horor Indonesia & Serial Gratis</title>
+  <meta name="description" content="Tonton film Horor Indonesia, Film Indonesia, film populer dunia, anime, dan serial TV langsung di Cinova Web dengan 6 server streaming cepat.">
   <meta name="theme-color" content="#0b0b0f">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,8 @@
       </a>
 
       <nav class="nav-tabs" aria-label="Kategori">
-        <button class="nav-tab active" data-tab="movie">Film</button>
+        <button class="nav-tab active" data-tab="home">Beranda</button>
+        <button class="nav-tab" data-tab="movie">Film</button>
         <button class="nav-tab" data-tab="series">Serial TV</button>
         <button class="nav-tab" data-tab="watchlist">Watchlist</button>
       </nav>
@@ -32,13 +33,13 @@
           type="search"
           id="searchInput"
           class="search-input"
-          placeholder="Cari film atau serial..."
+          placeholder="Cari Horor Indonesia, film, serial..."
           autocomplete="off"
         />
         <button id="searchClear" class="search-clear" aria-label="Hapus pencarian">✕</button>
       </div>
 
-      <a href="index.html" class="apk-link">Unduh APK Android</a>
+      <a href="index.html" class="apk-link">Unduh APK</a>
     </div>
   </header>
 
@@ -49,8 +50,11 @@
     <!-- Genre Chips -->
     <div id="genreBar" class="genre-bar"></div>
 
-    <!-- Section Header -->
-    <div class="section-head">
+    <!-- Multi-Row Homepage Container -->
+    <div id="rowsContainer"></div>
+
+    <!-- Single-Grid Section Header -->
+    <div id="sectionHead" class="section-head" style="display:none;">
       <div>
         <h2 id="sectionTitle" class="section-title">Film Populer</h2>
         <span id="sectionCount" class="section-count"></span>
@@ -88,6 +92,10 @@
       <div id="serverBar" class="server-bar"></div>
 
       <div class="iframe-shell">
+        <div id="iframeLoader" class="iframe-loader">
+          <div class="spinner"></div>
+          <p id="iframeLoaderText">Menghubungkan ke server tercepat...</p>
+        </div>
         <iframe
           id="playerIframe"
           src="about:blank"
@@ -99,7 +107,12 @@
 
       <div class="modal-details">
         <div class="modal-actions">
-          <p class="modal-tip">Jika video lambat atau tidak muncul, silakan ganti server di bar atas.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="nextServerBtn" class="btn-small" style="border-color:var(--accent);color:#fff;">
+              ↻ Ganti Server Berikutnya
+            </button>
+            <span class="modal-tip">Tip: Server 1 (SuperEmbed) paling cepat di Indonesia.</span>
+          </div>
           <button id="modalWatchlistBtn" class="btn-small">+ Simpan ke Watchlist</button>
         </div>
         <p id="modalSynopsis" class="hero-desc" style="margin-bottom:0;"></p>

@@ -4,6 +4,7 @@ import {
   View,
   Pressable,
   Dimensions,
+  Linking,
 } from 'react-native';
 import AmbientBackground from '../../components/ui/AmbientBackground';
 import Slider from '../../components/Slider';
@@ -382,6 +383,51 @@ const Home = ({navigation}: Props) => {
                                 : colors.onSurfaceVariant,
                           }}>
                           All
+                        </AppText>
+                      </Pressable>
+
+                      {/* Quick Indonesian Horror & Movies shortcuts */}
+                      <Pressable
+                        onPress={() =>
+                          Linking.openURL(
+                            'https://cinova.loc.cc/watch.html?genre=Horor%20Indonesia',
+                          )
+                        }
+                        style={({pressed}) => ({
+                          paddingHorizontal: 14,
+                          paddingVertical: 7,
+                          borderRadius: 18,
+                          backgroundColor: colors.surfaceContainerLow,
+                          borderWidth: 1,
+                          borderColor: colors.outlineVariant,
+                          opacity: pressed ? 0.8 : 1,
+                        })}>
+                        <AppText
+                          role="labelMedium"
+                          style={{color: colors.onSurface}}>
+                          🇮🇩 Horor Indonesia
+                        </AppText>
+                      </Pressable>
+
+                      <Pressable
+                        onPress={() =>
+                          Linking.openURL(
+                            'https://cinova.loc.cc/watch.html?genre=Film%20Indonesia',
+                          )
+                        }
+                        style={({pressed}) => ({
+                          paddingHorizontal: 14,
+                          paddingVertical: 7,
+                          borderRadius: 18,
+                          backgroundColor: colors.surfaceContainerLow,
+                          borderWidth: 1,
+                          borderColor: colors.outlineVariant,
+                          opacity: pressed ? 0.8 : 1,
+                        })}>
+                        <AppText
+                          role="labelMedium"
+                          style={{color: colors.onSurface}}>
+                          🇮🇩 Film Indonesia
                         </AppText>
                       </Pressable>
 

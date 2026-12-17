@@ -34,7 +34,7 @@ async function run() {
 
   const apkDir = path.resolve(process.cwd(), 'android/app/build/outputs/apk/release');
   const files = [
-    process.env.APK_FILENAME || 'Cinova-arm64-v8a-v1.1.3.apk'
+    process.env.APK_FILENAME || 'Cinova-arm64-v8a-v1.1.4.apk'
   ];
 
   for (const fileName of files) {
