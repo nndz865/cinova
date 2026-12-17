@@ -1,0 +1,7 @@
+Android app for streaming media.
+
+* Stream and Download Ad-Free.
+* Multiple sources.
+* Multi Audio and Subs (Hindi, English, etc.).
+* WatchList.
+* External player and Downloader support.
