@@ -344,11 +344,16 @@ const App = () => {
             p => p.value === currentProvider?.value
           );
 
-          if (!currentProvider?.value || !currentProviderIsInstalled) {
+          if (
+            !currentProvider?.value ||
+            !currentProviderIsInstalled ||
+            currentProvider.value === 'valorafilm'
+          ) {
             const defaultProvider =
-              installedProviders.find(
-                p => p.value === 'cinova' || p.value === 'valorafilm',
-              ) || installedProviders[0];
+              installedProviders.find(p => p.value === '4khdhub') ||
+              installedProviders.find(p => p.value === 'katmovies') ||
+              installedProviders.find(p => p.value === 'drive') ||
+              installedProviders[0];
             useContentStore.getState().setProvider(defaultProvider);
             useContentStore.getState().setActiveExtensionProvider(defaultProvider);
           }

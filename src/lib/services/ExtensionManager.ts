@@ -455,72 +455,51 @@ export class ExtensionManager {
       }
 
       const installed = extensionStorage.getInstalledProviders();
-      const isCinovaInstalled = installed.some(
-        p => p.value === 'cinova' || p.value === 'valorafilm',
+      const defaultProviderSpecs = [
+        {value: '4khdhub', display_name: '4khdHub', version: '2.9'},
+        {value: 'katmovies', display_name: 'KatMoviesHd', version: '1.22'},
+        {value: 'drive', display_name: 'MoviesDrive', version: '2.15'},
+      ];
+      const hasWorkingDefault = installed.some(p =>
+        defaultProviderSpecs.some(spec => spec.value === p.value),
       );
 
-      // If default Cinova provider is not installed yet (e.g. first launch), auto-download and install it
-      if (!isCinovaInstalled) {
+      // Auto-install working default providers on first launch (or when migrating from dead valorafilm-only install)
+      if (!hasWorkingDefault) {
         const source = this.getActiveSource() || {
           author: 'B7ByteMe',
           url: 'https://raw.githubusercontent.com/B7ByteMe/valorafilm-providers/refs/heads/main',
         };
 
-        const cinovaProvider: ProviderExtension = {
-          value: 'valorafilm',
-          display_name: 'Cinova',
-          source: {
-            author: source.author,
-            url: source.url,
-          },
-          version: '2.27',
-          icon: '',
-          disabled: false,
-          type: 'global',
-          installed: true,
-        };
+        const manifest = await this.fetchManifest(source, false).catch(() => []);
 
-        try {
-          // Attempt to fetch manifest to get latest version if available
-          const manifest = await this.fetchManifest(source, false).catch(() => []);
-          const cinovaFromManifest = manifest.find(
-            p => p.value === 'cinova' || p.value === 'valorafilm',
-          );
-          if (cinovaFromManifest?.version) {
-            cinovaProvider.version = cinovaFromManifest.version;
+        for (const spec of defaultProviderSpecs) {
+          if (installed.some(p => p.value === spec.value)) {
+            continue;
           }
+          const fromManifest = manifest.find(p => p.value === spec.value);
+          const providerExt: ProviderExtension = {
+            value: spec.value,
+            display_name: fromManifest?.display_name || spec.display_name,
+            source: {
+              author: source.author,
+              url: source.url,
+            },
+            version: fromManifest?.version || spec.version,
+            icon: fromManifest?.icon || '',
+            disabled: false,
+            type: fromManifest?.type || 'global',
+            installed: true,
+          };
 
-          console.log('Auto-downloading Cinova provider on startup...');
-          await this.installProvider(cinovaProvider);
-          console.log('Successfully auto-downloaded Cinova provider');
-        } catch (downloadError) {
-          console.warn(
-            'Failed to download Cinova provider from network, falling back to bundled version:',
-            downloadError,
-          );
-          // Fallback to builtin memory bundle so the app works even offline or if network is slow
           try {
-            const { builtinAirflix } = require('./builtinAirflix');
-            extensionStorage.installProvider(cinovaProvider);
-
-            const modulesObj: Record<string, string> = {};
-            for (const [fileName, fileCode] of Object.entries(builtinAirflix)) {
-              if (fileName !== 'manifest') {
-                modulesObj[fileName] = fileCode as string;
-              }
-            }
-
-            extensionStorage.cacheProviderModules({
-              value: cinovaProvider.value,
-              sourceAuthor: source.author,
-              version: cinovaProvider.version,
-              cachedAt: Date.now(),
-              modules: modulesObj,
-            });
-          } catch (builtinErr) {
-            console.error(
-              'Failed to pre-install bundled Cinova provider:',
-              builtinErr,
+            console.log(`Auto-downloading ${providerExt.display_name} provider on startup...`);
+            await this.installProvider(providerExt);
+            console.log(`Successfully auto-downloaded ${providerExt.display_name} provider`);
+          } catch (downloadError) {
+            console.warn(
+              `Failed to download ${providerExt.display_name} provider from network:`,
+              downloadError,
             );
           }
         }
