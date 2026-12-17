@@ -30,6 +30,8 @@ configurations.all {
         force "com.squareup.okhttp3:logging-interceptor:4.12.0"
         force "com.squareup.okhttp3:okhttp-urlconnection:4.12.0"
         force "androidx.mediarouter:mediarouter:1.7.0"
+        force "com.google.android.gms:play-services-cast-framework:21.5.0"
+        force "com.google.android.gms:play-services-cast:21.5.0"
     }
 }
 `;
